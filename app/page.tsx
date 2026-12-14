@@ -612,9 +612,18 @@ export default function Home() {
 function AboutBlock() {
   const { ref, vis } = useInView(0.3);
   const { lang } = useLang();
+  const name = lang === "zh" ? "李卓璟" : "Zhuojing Li";
 
   return (
     <div className="home-bio" data-copy ref={ref} style={{ maxWidth: "min(100%, 34em)", fontSize: "clamp(18px,1.8vw,26px)", position: "relative", zIndex: 60 }}>
+      <div className="bio-name">
+        <motion.div
+          style={{ fontFamily: "var(--font-newsreader),serif", fontWeight: 200, fontSize: "inherit", color: "var(--dark)", lineHeight: 1.1 }}
+          initial={{ y: "105%" }} animate={vis ? { y: "0%" } : {}}
+          transition={{ duration: 0.54, ease: [0.16, 1, 0.3, 1] }}
+        >{name}</motion.div>
+      </div>
+
       <motion.p
         style={{
           fontFamily: "var(--font-newsreader),serif", fontWeight: 200,

@@ -87,6 +87,9 @@ html:has(.portfolio-home) { scroll-snap-type: y mandatory; }
 }
 
 /* Match the visible left edges of Newsreader capitals and Geist labels. */
+.bio-name { font-size: clamp(42px,5vw,74px); overflow: hidden; margin-bottom: 8px; }
+.home-bio:lang(en) .bio-name { margin-inline-start: -.052em; }
+.home-bio:lang(zh) .bio-name { margin-inline-start: -.04em; margin-bottom: 16px; }
 .home-bio:lang(en) p:first-of-type { margin-inline-start: -.015em; }
 .home-bio:lang(en) .work-cta { margin-inline-start: -.085em; }
 .overview, .writing-slide {
