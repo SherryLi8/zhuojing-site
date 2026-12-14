@@ -221,6 +221,19 @@ export default function Art() {
   const isMobile = useIsMobile();
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const [selected, setSelected] = useState<typeof artWorks[0] | null>(null);
+  useEffect(() => {
+    const item = new URLSearchParams(window.location.search).get("piece");
+    if (item) setSelected(artWorks.find(work => work.num === item) ?? null);
+  }, []);
+
+  function closeWork() {
+    setSelected(null);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("piece")) {
+      url.searchParams.delete("piece");
+      window.history.replaceState(window.history.state, "", url);
+    }
+  }
 
   const filtered = activeFilter === "all"
     ? artWorks
@@ -345,7 +358,7 @@ export default function Art() {
       {/* Lightbox */}
       <AnimatePresence>
         {selected && (
-          <Lightbox work={selected} onClose={() => setSelected(null)} />
+          <Lightbox work={selected} onClose={closeWork} />
         )}
       </AnimatePresence>
     </div>

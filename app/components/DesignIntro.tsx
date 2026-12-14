@@ -2,7 +2,7 @@ import { useLang } from "../context/lang";
 
 export function DesignRole() {
   const { lang } = useLang();
-  return lang === "zh" ? "跨学科设计师" : "Multidisciplinary designer";
+  return lang === "zh" ? "全栈设计师" : "Full-stack designer";
 }
 
 export function DesignIntro() {
@@ -17,8 +17,8 @@ export function DesignIntro() {
   );
 
   return lang === "zh" ? (
-    <>常驻深圳，现任 {company} 设计负责人。专注于 AI 硬件的品牌视觉、包装与产品界面设计。</>
+    <>常驻深圳，现任 {company} 设计负责人。<br />先想清楚要表达什么，再决定用什么形式。</>
   ) : (
-    <>Based in Shenzhen. Head of Design at {company}, focusing on brand identity, packaging and product interfaces for AI hardware.</>
+    <>Based in Shenzhen. Head of Design at {company}.<br />The form each project takes depends on what it needs to say.</>
   );
 }

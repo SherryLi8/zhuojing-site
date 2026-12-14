@@ -58,7 +58,7 @@ export function drawPlanet(ctx: CanvasRenderingContext2D, night: boolean) {
     ctx.restore();
   }
 
-  function sphere(cx: number, cy: number, radius: number, moon = false) {
+  function sphere(radius: number, moon = false) {
     const n = Math.round(2 * radius * scale);
     const pixels = ctx.createImageData(n, n);
     const color = pixels.data;
@@ -87,8 +87,7 @@ export function drawPlanet(ctx: CanvasRenderingContext2D, night: boolean) {
     const layer = document.createElement("canvas");
     layer.width = layer.height = n;
     layer.getContext("2d")!.putImageData(pixels, 0, 0);
-    ctx.globalAlpha = 1;
-    ctx.drawImage(layer, cx - radius, cy - radius, radius * 2, radius * 2);
+    return layer;
   }
 
   rings(false);
@@ -100,18 +99,77 @@ export function drawPlanet(ctx: CanvasRenderingContext2D, night: boolean) {
     ctx.globalAlpha = 1;
     ctx.fillRect(0, 0, 1000, 800);
   }
-  sphere(500, 400, 182);
+  ctx.globalAlpha = 1;
+  ctx.drawImage(sphere(182), 318, 218, 364, 364);
   rings(true);
-  sphere(736, 111, 32, true);
-  sphere(274, 672, 17, true);
-  ctx.fillStyle = ink;
-  for (const [x,y,r] of [[173,296,10],[355,107,6],[848,465,9],[678,659,6],[103,612,5],[870,186,4]]) {
-    ctx.beginPath();
-    ctx.moveTo(x, y-r);
-    ctx.quadraticCurveTo(x, y, x+r, y);
-    ctx.quadraticCurveTo(x, y, x, y+r);
-    ctx.quadraticCurveTo(x, y, x-r, y);
-    ctx.quadraticCurveTo(x, y, x, y-r);
-    ctx.fill();
-  }
+  // Cache the grain, lighting and all 39,000 ring particles. Only the
+  // satellites and moving highlights need to be painted on each frame.
+  const moons = [
+    { texture: sphere(32, true), radius: 32, path: 511, angle: -0.87, period: 52 },
+    { texture: sphere(17, true), radius: 17, path: 446, angle: 2.32, period: 42.4 },
+  ];
+  const stars = [[173,296,10],[355,107,6],[848,465,9],[678,659,6],[103,612,5],[870,186,4]];
+  const dust = Array.from({ length: 68 }, () => ({
+    angle: random() * tau, path: 290 + random() * 76, size: .7 + random() * 1.4,
+  }));
+
+  return (sky: CanvasRenderingContext2D, seconds: number) => {
+    const resolution = sky.canvas.width / 1000;
+    sky.setTransform(resolution, 0, 0, resolution, 0, 0);
+    sky.clearRect(0, 0, 1000, 800);
+    function star(x: number, y: number, r: number) {
+      sky.beginPath();
+      sky.moveTo(x, y-r);
+      sky.quadraticCurveTo(x, y, x+r, y);
+      sky.quadraticCurveTo(x, y, x, y+r);
+      sky.quadraticCurveTo(x, y, x-r, y);
+      sky.quadraticCurveTo(x, y, x, y-r);
+      sky.fill();
+    }
+    sky.fillStyle = ink;
+    stars.forEach(([x,y,r], i) => {
+      const pulse = Math.sin(seconds * (1.2 + i * .15) + i * 4);
+      sky.globalAlpha = .78 + .22 * pulse;
+      star(x, y, r * (1 + .28 * pulse));
+    });
+
+    // The far side of an ellipse is hidden by the planet. The inner
+    // tracks move faster, with pale dust crossing the dark foreground.
+    function glint(angle: number, path: number, size: number, flare = false) {
+      const { x, y } = orbit(angle, path);
+      const onDisk = (x-500)**2 + (y-400)**2 < 182**2;
+      if (onDisk && Math.sin(angle) < 0) return;
+      sky.fillStyle = onDisk || night ? "#fff3cd" : "#344477";
+      if (flare) star(x, y, size);
+      else sky.fillRect(x, y, size, size);
+    }
+    for (const dot of dust) {
+      const angle = dot.angle + seconds * .31 * (330 / dot.path)**1.5;
+      sky.globalAlpha = .48 + .38 * Math.sin(seconds * 2 + dot.angle * 11);
+      glint(angle, dot.path, dot.size);
+    }
+    for (const [path, start, speed] of [[371, 1.1, .38], [274, 3.7, .6]]) {
+      const angle = start + seconds * speed;
+      for (let i = 1; i <= 34; i++) {
+        sky.globalAlpha = .76 * (1 - i / 35);
+        glint(angle - i * .006, path, 2);
+      }
+      sky.globalAlpha = 1;
+      glint(angle, path, 7, true);
+    }
+    for (const moon of moons) {
+      const angle = moon.angle + seconds * tau / moon.period;
+      const { x, y } = orbit(angle, moon.path);
+      const r = moon.radius;
+      sky.save();
+      if (Math.sin(angle) < 0) {
+        sky.beginPath();
+        sky.rect(0, 0, 1000, 800);
+        sky.arc(500, 400, 182, 0, tau);
+        sky.clip("evenodd");
+      }
+      sky.drawImage(moon.texture, x-r, y-r, r*2, r*2);
+      sky.restore();
+    }
+  };
 }

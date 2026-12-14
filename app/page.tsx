@@ -114,8 +114,8 @@ const photos = [
 ];
 
 const artPieces = [
-  { title: "消失", titleEn: "Disappearance", medium: "Painting", mediumZh: "绘画", year: "2024", img: "/Images/消失.JPG" },
-  { title: "自画像雕塑", titleEn: "Self Portrait Sculpture", medium: "Sculpture", mediumZh: "雕塑", year: "2023", img: "/Images/Self-%20Portrait%20Sculpture/主图.JPG" },
+  { num: "03", title: "消失", titleEn: "Disappearance", medium: "Painting", mediumZh: "绘画", year: "2024", img: "/Images/消失.JPG" },
+  { num: "02", title: "自画像雕塑", titleEn: "Self Portrait Sculpture", medium: "Sculpture", mediumZh: "雕塑", year: "2023", img: "/Images/Self-%20Portrait%20Sculpture/主图.JPG" },
 ];
 
 const writings = [
@@ -132,32 +132,35 @@ const awards = [
   { award: "Shortlist",            org: "TDC Young Ones",            year: "2023", project: "UToypia" },
 ];
 
-// Each page owns its caption, image and native scroll position.
-function PortfolioSlide({ section, index, total, title, detail, category, href, action, src }: {
+type Preview = { src: string; title: string; detail: string; href: string };
+
+function Overview({ section, title, action, href, items }: {
   section: 2 | 3 | 5;
-  index: number;
-  total: number;
   title: string;
-  detail: string;
-  category?: string;
-  href: string;
   action: string;
-  src: string;
+  href: string;
+  items: Preview[];
 }) {
-  const project = section === 2;
-  const number = (n: number) => String(n).padStart(2, "0");
-  const sizes = project ? "(max-width: 767px) 88vw, 52vw" : "(max-width: 767px) 88vw, 46vw";
+  const sizes = "(max-width: 767px) 43vw, " + (section === 2 ? "25vw" : section === 3 ? "15vw" : "37vw");
   return (
-    <section data-sec={section} className="work-slide">
-      <div className="slide-copy">
-        <div className="slide-count">{number(index + 1)} / {number(total)}{category && <span>{category}</span>}</div>
-        <h2>{title}</h2>
-        <p>{detail}</p>
-        <Link className="work-cta" href={href} aria-label={action + " · " + title}>{action}</Link>
+    <section className="overview" data-sec={section} aria-label={title}>
+      <div className="overview-grid">
+        <header>
+          <h2>{title}</h2>
+          <Link href={href} className="work-cta">{action}</Link>
+        </header>
+        {items.map(item => (
+          <Link className="overview-entry" href={item.href} key={item.href}>
+            <div className="overview-image">
+              <img {...imageProps(item.src, sizes)} alt="" />
+            </div>
+            <div className="overview-caption">
+              <span>{item.title}</span>
+              <small>{item.detail}</small>
+            </div>
+          </Link>
+        ))}
       </div>
-      <Link className="slide-image" href={href} tabIndex={-1} aria-hidden="true">
-        <img {...imageProps(src, sizes)} alt={title} />
-      </Link>
     </section>
   );
 }
@@ -169,21 +172,24 @@ function ContentBlock() {
 
   return (
     <>
-      {works.map((work, i) => (
-        <PortfolioSlide key={work.img} section={2} index={i} total={works.length}
-          title={zh ? work.title : work.titleEn ?? work.title}
-          category={zh ? work.categoryZh : work.category}
-          detail={zh ? work.noteZh : work.note}
-          href={"/design?project=" + (work.slug ?? work.title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""))}
-          action={zh ? "查看项目" : "View project"} src={work.img} />
-      ))}
-      {photos.map((photo, i) => (
-        <PortfolioSlide key={photo.id} section={3} index={i} total={photos.length}
-          title={zh ? photo.titleZh : photo.title}
-          detail={zh ? photo.seriesZh : photo.series}
-          href={"/photos?series=" + photo.id}
-          action={zh ? "查看系列" : "View series"} src={photo.img} />
-      ))}
+      <Overview section={2} title={zh ? "设计选集" : "Selected work"}
+        href="/design" action={zh ? "所有项目" : "All projects"}
+        items={works.map(work => ({
+          title: zh ? work.title : work.titleEn ?? work.title,
+          detail: zh ? work.categoryZh : work.category,
+          src: work.img,
+          href: "/design?project=" + (work.slug ?? work.title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "")),
+        }))}
+      />
+      <Overview section={3} title={zh ? "摄影" : "Photography"}
+        href="/photos" action={zh ? "全部系列" : "All series"}
+        items={photos.map(photo => ({
+          title: zh ? photo.titleZh : photo.title,
+          detail: zh ? photo.seriesZh : photo.series,
+          src: photo.img,
+          href: "/photos?series=" + photo.id,
+        }))}
+      />
       <section data-sec="4" className="writing-slide">
         <div>
           {writings.map((w, i) => (
@@ -221,12 +227,15 @@ function ContentBlock() {
           ))}
         </div>
       </section>
-      {artPieces.map((piece, i) => (
-        <PortfolioSlide key={piece.img} section={5} index={i} total={artPieces.length}
-          title={zh ? piece.title : piece.titleEn}
-          detail={(zh ? piece.mediumZh : piece.medium) + " · " + piece.year}
-          href="/art" action={zh ? "全部作品" : "All artwork"} src={piece.img} />
-      ))}
+      <Overview section={5} title={zh ? "艺术" : "Art"}
+        href="/art" action={zh ? "全部作品" : "All artwork"}
+        items={artPieces.map(piece => ({
+          title: zh ? piece.title : piece.titleEn,
+          detail: (zh ? piece.mediumZh : piece.medium) + " · " + piece.year,
+          src: piece.img,
+          href: "/art?piece=" + piece.num,
+        }))}
+      />
     </>
   );
 }
@@ -288,6 +297,75 @@ function FinalNav() {
   );
 }
 
+// Confine each trail to its own page, including while a photo fades out.
+function PhotoTrail({ images }: { images: string[] }) {
+  const layer = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const host = layer.current!;
+    const copy = host.parentElement!.querySelector<HTMLElement>("[data-copy]")!;
+    const enabled = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let next = Math.floor(Math.random() * images.length);
+    let x = -1000, y = -1000, last = -Infinity;
+    function clear() {
+      host.replaceChildren();
+      x = y = -1000;
+    }
+    function warm(offset: number) {
+      if (!enabled.matches) return;
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = trailSrc(images[(next + offset) % images.length]);
+    }
+    warm(0);
+    warm(1);
+    function move(e: MouseEvent) {
+      if (!enabled.matches || e.timeStamp - last < 60 ||
+          (e.target as Element)?.closest("a, button, nav, input, label")) return;
+      const box = host.getBoundingClientRect();
+      const cx = e.clientX, cy = e.clientY;
+      if (Math.abs(box.top) > 2 || Math.hypot(cx - x, cy - y) < 104) return;
+      // A 190px square, rotated by at most 6°, fits inside a 210px square.
+      // Include extra spacing for the type and the fixed navigation.
+      const safe = 124;
+      const text = copy.getBoundingClientRect();
+      if (cx > text.left - safe && cx < text.right + safe &&
+          cy > text.top - safe && cy < text.bottom + safe) return;
+      if (cy < TOP_BAR_HEIGHT + 25 || cx < 95) return;
+      x = cx;
+      y = cy;
+      last = e.timeStamp;
+      const photo = new Image();
+      photo.alt = "";
+      photo.style.left = (cx - box.left - 95) + "px";
+      photo.style.top = (cy - box.top - 95) + "px";
+      photo.style.rotate = (Math.random() * 12 - 6) + "deg";
+      photo.onload = () => photo.classList.add("ready");
+      photo.onerror = () => photo.remove();
+      photo.onanimationend = () => photo.remove();
+      photo.src = trailSrc(images[next]);
+      if (host.childElementCount >= 5) host.firstElementChild?.remove();
+      host.appendChild(photo);
+      next = (next + 1) % images.length;
+      warm(1);
+    }
+    const observer = new ResizeObserver(clear);
+    observer.observe(copy);
+    observer.observe(host);
+    const section = host.parentElement!;
+    section.addEventListener("mousemove", move);
+    window.addEventListener("scroll", clear, { passive: true });
+    enabled.addEventListener("change", clear);
+    return () => {
+      observer.disconnect();
+      section.removeEventListener("mousemove", move);
+      window.removeEventListener("scroll", clear);
+      enabled.removeEventListener("change", clear);
+      clear();
+    };
+  }, [images]);
+  return <div className="photo-trail" aria-hidden="true" ref={layer} />;
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function Home() {
   const { lang } = useLang();
@@ -296,70 +374,18 @@ export default function Home() {
   const [scrolled, setScrolled] = useState(false);
   const [activeNav, setActiveNav] = useState(0);
 
-  // ── Cursor scatter images ──
-  const [cursorImgs, setCursorImgs] = useState<{id:number;x:number;y:number;src:string;rot:number}[]>([]);
-  const cursorIdRef = useRef(0);
-  const lastSpawnRef = useRef({x:-999,y:-999});
-  const isScrollingRef = useRef(false);
-  const scrollTimerRef = useRef<ReturnType<typeof setTimeout>|null>(null);
-
   useEffect(() => {
-    const t2 = setTimeout(() => setTopVis(true),  3000);
-    return () => clearTimeout(t2);
-  }, []);
-
-  // Arrow disappears on first scroll + pause scatter while scrolling
-  useEffect(() => {
-    const fn = () => {
-      if (window.scrollY > 40) setScrolled(true);
-      if (!isScrollingRef.current) setCursorImgs([]);   // clear on scroll start
-      isScrollingRef.current = true;
-      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
-      scrollTimerRef.current = setTimeout(() => { isScrollingRef.current = false; }, 500);
+    const timer = setTimeout(() => setTopVis(true), 3000);
+    const hide = () => setScrolled(window.scrollY > 40);
+    hide();
+    window.addEventListener("scroll", hide, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", hide);
     };
-    window.addEventListener("scroll", fn, { passive: true });
-    return () => window.removeEventListener("scroll", fn);
   }, []);
-
-  // Only keep the next two cursor images warm, and skip touch-only devices.
-  useEffect(() => {
-    if (activeNav > 1 || isMobile || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const pool = activeNav === 0 ? trails : portraits;
-    let next = Math.floor(Math.random() * pool.length);
-    function preload(offset: number) {
-      const image = new Image();
-      image.fetchPriority = "low";
-      image.src = trailSrc(pool[(next + offset) % pool.length]);
-    }
-    preload(0);
-    preload(1);
-    const fn = (e: MouseEvent) => {
-      if (isScrollingRef.current || (e.target as Element)?.closest("button, a, nav, input, label")) return;
-      // Dead zone: section 0 = 300px around center; section 1 = left text area
-      if (activeNav === 0) {
-        const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
-        const dcx = e.clientX - cx, dcy = e.clientY - cy;
-        if (dcx*dcx + dcy*dcy < 300*300) return;
-      }
-      if (activeNav === 1 && e.clientX < window.innerWidth * 0.52) return;
-      const dx = e.clientX - lastSpawnRef.current.x;
-      const dy = e.clientY - lastSpawnRef.current.y;
-      if (dx*dx + dy*dy < 72000) return; // ~268px threshold — less frequent
-      lastSpawnRef.current = { x: e.clientX, y: e.clientY };
-      const src = pool[next];
-      next = (next + 1) % pool.length;
-      preload(1);
-      const rot = (Math.random() - 0.5) * 12;
-      const id = ++cursorIdRef.current;
-      setCursorImgs(prev => [...prev.slice(-4), { id, x: e.clientX, y: e.clientY, src: trailSrc(src), rot }]);
-      setTimeout(() => setCursorImgs(prev => prev.filter(img => img.id !== id)), 2200);
-    };
-    window.addEventListener("mousemove", fn);
-    return () => window.removeEventListener("mousemove", fn);
-  }, [activeNav, isMobile]);
 
   const selectSection = useCallback((index: number) => {
-    // The first page of each series doubles as its dial target.
     document.querySelector<HTMLElement>(`.portfolio-home > [data-sec="${index}"]`)
       ?.scrollIntoView({ block: "start", behavior: "instant" });
   }, []);
@@ -442,29 +468,6 @@ export default function Home() {
   return (
     <>
       <SectionDial active={activeNav} select={selectSection}/>
-      {/* Cursor scatter images — behind content text */}
-      <AnimatePresence>
-        {cursorImgs.map(img => (
-          <motion.img
-            key={img.id}
-            src={img.src}
-            initial={{ opacity: 0, scale: 0.92, y: 6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -4 }}
-            transition={{ duration: 0.32, ease: [0.25, 0, 0, 1] }}
-            style={{
-              position: "fixed",
-              left: img.x - 90,
-              top: img.y - 70,
-              width: 190,
-              height: "auto",
-              pointerEvents: "none",
-              zIndex: 40,
-              transform: `rotate(${img.rot}deg)`,
-            }}
-          />
-        ))}
-      </AnimatePresence>
       <div className="portfolio-home">
 
         {/* 01 — POEM */}
@@ -475,8 +478,8 @@ export default function Home() {
           paddingTop: TOP_BAR_HEIGHT,
         }}>
 
-          {/* Poem */}
-          <div style={{ textAlign: "center", padding: "0 6vw", textWrap: "balance", marginBottom: "6vh", position: "relative", zIndex: 60 }}>
+          {!isMobile && activeNav === 0 && <PhotoTrail key={lang} images={trails} />}
+          <div data-copy style={{ textAlign: "center", maxWidth: "88vw", textWrap: "balance", marginBottom: "6vh", position: "relative", zIndex: 60 }}>
             <AnimatePresence mode="wait">
               {lang === "zh" ? (
                 <motion.div key="zh" initial={{ opacity: 0, filter: "blur(8px)" }}
@@ -517,10 +520,11 @@ export default function Home() {
         </section>
 
         {/* 02 — ABOUT */}
-        <section data-sec="1" style={{
+        <section data-sec="1" style={{ position: "relative",
           minHeight: "100svh", display: "flex", alignItems: "center",
           padding: isMobile ? "72px 6vw" : "72px 10vw 72px 18vw", background: "var(--bg)",
         }}>
+          {!isMobile && activeNav === 1 && <PhotoTrail key={lang} images={portraits} />}
           <AboutBlock/>
         </section>
 
@@ -558,7 +562,7 @@ function AboutBlock() {
   const name = lang === "zh" ? "李卓璟" : "Zhuojing Li";
 
   return (
-    <div ref={ref} style={{ maxWidth: "min(100%, 29em)", fontSize: "clamp(18px,1.8vw,26px)", position: "relative", zIndex: 60 }}>
+    <div data-copy ref={ref} style={{ maxWidth: "min(100%, 29em)", fontSize: "clamp(18px,1.8vw,26px)", position: "relative", zIndex: 60 }}>
       <div style={{ overflow: "hidden", marginBottom: 10 }}>
         <motion.div
           style={{ fontFamily: "var(--font-newsreader),serif", fontWeight: 200, fontSize: "clamp(42px,5vw,74px)", color: "var(--dark)", lineHeight: 1.05 }}
