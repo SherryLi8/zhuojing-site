@@ -179,7 +179,7 @@ export default function Photos() {
                   fontSize: 16, color: "var(--dim)", lineHeight: 1.7,
                 }}>{activeSeries.note}</p>
                 <div style={{ fontFamily: "var(--font-geist),sans-serif", fontSize: 11, letterSpacing: "0.2em", color: "var(--faint)", marginTop: 8 }}>
-                  {activeSeries.year} · {activeSeries.count} {ui.images}
+                  {activeSeries.count} {ui.images}
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -247,7 +247,7 @@ export default function Photos() {
               transition={{ duration: 0.35, ease: [0.25, 0, 0, 1] }}
             >
               <div style={{ fontFamily: "var(--font-geist),sans-serif", fontSize: 11, letterSpacing: "0.22em", color: "var(--faint)", marginBottom: 20 }}>
-                {activeSeries.location.toUpperCase()} · {activeSeries.year}
+                {activeSeries.location.toUpperCase()}
               </div>
               <div style={{
                 fontFamily: "var(--font-newsreader),serif", fontStyle: "italic", fontWeight: 200,

@@ -137,7 +137,7 @@ function Overview({ section, title, action, href, items }: {
   href: string;
   items: Preview[];
 }) {
-  const sizes = "(max-width: 767px) 43vw, " + (section === 2 ? "25vw" : section === 3 ? "(max-width: 1050px) 25vw, 12vw" : "37vw");
+  const sizes = "(max-width: 767px) 43vw, " + (section === 2 ? "27vw" : section === 3 ? "(max-width: 1050px) 27vw, 15vw" : "37vw");
   return (
     <section className="overview" data-sec={section} aria-label={title}>
       <div className="overview-grid">
@@ -168,7 +168,7 @@ function ContentBlock() {
 
   return (
     <>
-      <Overview section={2} title={zh ? "设计选集" : "Selected work"}
+      <Overview section={2} title={zh ? "设计" : "Design"}
         href="/design" action={zh ? "所有项目" : "All projects"}
         items={works.map(work => ({
           title: zh ? work.title : work.titleEn ?? work.title,
@@ -181,7 +181,7 @@ function ContentBlock() {
         href="/photos" action={zh ? "全部系列" : "All series"}
         items={localizedSeries(lang).map(photo => ({
           title: photo.title,
-          detail: `${photo.location} · ${photo.year}`,
+          detail: photo.location,
           src: photo.img,
           href: "/photos?series=" + photo.id,
         }))}
@@ -379,54 +379,76 @@ export default function Home() {
     };
   }, []);
 
+  const destination = useRef<number | null>(null);
   const selectSection = useCallback((index: number) => {
+    destination.current = null;
     document.querySelector<HTMLElement>(`.portfolio-home > [data-sec="${index}"]`)
       ?.scrollIntoView({ block: "start", behavior: "instant" });
   }, []);
 
   useEffect(() => {
     const pages = document.querySelectorAll<HTMLElement>(".portfolio-home > [data-sec]");
-    // A trackpad flick can emit a long tail of wheel events. Consume that
-    // tail without moving the next page. Keep touch and keyboard scrolling native.
+    // The dial and page share one gesture, even when the pointer crosses the rail.
+    let current = 0;
     let lastTime = -Infinity;
+    let lastTurn = -Infinity;
     let direction = 0;
     let distance = 0;
+    let previous = 0;
+    let peak = 0;
     let turned = false;
-    let current = 0;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     function wheel(event: WheelEvent) {
       if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey ||
           event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      if (event.target instanceof Element && event.target.closest(".section-switch, input, textarea, select, [contenteditable]")) return;
+      if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]")) return;
 
       const now = event.timeStamp;
       const step = Math.sign(event.deltaY);
-      if (now - lastTime > 170 || step !== direction) {
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+      const amount = Math.abs(event.deltaY) * unit;
+      // A new swipe may start while the previous one still emits small momentum events.
+      const renewed = turned && now - lastTurn > 220 && previous < peak * .45 &&
+        amount >= 5 && amount > previous * 1.7;
+      if (now - lastTime > 105 || step !== direction || renewed) {
         direction = step;
         distance = 0;
+        peak = 0;
         turned = false;
       }
       lastTime = now;
+      previous = amount;
+      peak = Math.max(peak, amount);
       if (turned) {
         event.preventDefault();
         return;
       }
 
-      const rect = pages[current].getBoundingClientRect();
-      // Let a tall page scroll to its edge before leaving it.
+      // Reverse from the requested page even before the animation passes halfway.
+      const index = destination.current ?? current;
+      const rect = pages[index].getBoundingClientRect();
       if (rect.height > window.innerHeight + 1 &&
           (step > 0 ? rect.bottom > window.innerHeight + 1 : rect.top < -1)) return;
-      const target = pages[current + step];
-      if (!target) return;
+      const target = pages[index + step];
+      if (!target) {
+        if (destination.current !== null) event.preventDefault();
+        return;
+      }
       event.preventDefault();
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
-      distance += Math.abs(event.deltaY) * unit;
-      if (distance < 36) return;
+      distance += amount;
+      if (distance < (step < 0 ? 16 : 28)) return;
       turned = true;
+      lastTurn = now;
+      destination.current = index + step;
+      const tall = target.getBoundingClientRect().height > window.innerHeight + 1;
       target.scrollIntoView({
         behavior: reduced.matches ? "instant" : "smooth",
-        block: step > 0 ? "start" : "end",
+        block: step < 0 && tall ? "end" : "start",
       });
+    }
+    function settled() {
+      destination.current = null;
+      update();
     }
     function update() {
       const mid = window.innerHeight / 2;
@@ -435,6 +457,7 @@ export default function Home() {
         const rect = page.getBoundingClientRect();
         if (rect.top <= mid && rect.bottom > mid) {
           current = i;
+          if (i === destination.current && Math.abs(rect.top) < 1) destination.current = null;
           setActiveNav(Number(page.dataset.sec));
           break;
         }
@@ -445,11 +468,13 @@ export default function Home() {
     pages.forEach(page => observer.observe(page));
     window.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("scrollend", settled);
     window.addEventListener("resize", update);
     return () => {
       observer.disconnect();
       window.removeEventListener("wheel", wheel);
       window.removeEventListener("scroll", update);
+      window.removeEventListener("scrollend", settled);
       window.removeEventListener("resize", update);
     };
   }, []);

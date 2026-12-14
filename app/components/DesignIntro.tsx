@@ -2,7 +2,11 @@ import { useLang } from "../context/lang";
 
 export function DesignRole() {
   const { lang } = useLang();
-  return lang === "zh" ? "全栈设计师" : "Full-stack designer";
+  return lang === "zh" ? "全栈设计师" : (
+    <span style={{ fontFamily: "var(--font-newsreader),serif", fontStyle: "italic", fontWeight: 200 }}>
+      Full-stack designer
+    </span>
+  );
 }
 
 export function DesignIntro() {
@@ -17,7 +21,7 @@ export function DesignIntro() {
   );
 
   return lang === "zh" ? (
-    <>常驻深圳，现任 {company} 设计负责人。<br />先想清楚要表达什么，再决定用什么形式。</>
+    <>在深圳生活和工作，负责 {company} 的设计。</>
   ) : (
     <>Based in Shenzhen. Head of Design at {company}.<br />The form each project takes depends on what it needs to say.</>
   );

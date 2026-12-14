@@ -1,15 +1,55 @@
 .section-switch {position:fixed;left:20px;top:50%;transform:translateY(-50%);z-index:150;font-family:var(--font-geist),sans-serif}
 .section-dial {display:grid;touch-action:none;user-select:none;isolation:isolate;width:42px;grid-template-columns:minmax(0,1fr)}
-.section-dial.expanded,.section-dial:focus-within {width:max-content}
+.section-dial.expanded,.section-dial:has(:focus-visible) {width:max-content}
 .section-dial button,.dial-toggle {border:0;background:none;color:var(--dim);font:inherit}
 .section-dial button {display:flex;align-items:center;gap:9px;min-width:0;min-height:32px;padding:0 5px;text-align:left}
 .section-dial button i {width:5px;height:1px;background:currentColor;opacity:.36;transition:width .17s,opacity .17s;flex:none}
 .section-dial button span {font-size:.75rem;letter-spacing:.09em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .17s}
-.section-dial.expanded button span,.section-dial:focus-within button span {opacity:.7}
-.section-dial.expanded,.section-dial:focus-within {background:var(--bg);padding-right:10px}
+.section-dial.expanded button span,.section-dial:has(:focus-visible) button span {opacity:.7}
+.section-dial.expanded,.section-dial:has(:focus-visible) {background:var(--bg);padding-right:10px}
 .section-dial button[aria-current] i,.section-dial button.scrubbed i,.section-dial button:hover i {width:19px;opacity:1}
 .section-dial button[aria-current] span,.section-dial button.scrubbed span,.section-dial button:hover span {opacity:1}
-.dial-toggle {display:none}
+.dial-toggle, .dial-scale {display:none}
+@media (min-width:768px) {
+  .section-dial { position: relative; }
+  .section-dial:is(.expanded,:has(:focus-visible)) {
+    width: 184px;
+    padding-right: 0;
+    background: transparent;
+  }
+  .section-dial button { height: 32px; }
+  .section-dial button span {
+    transition: transform .42s cubic-bezier(.22,1,.36,1), opacity .2s;
+  }
+  .section-dial:is(.expanded,:has(:focus-visible)) button span {
+    transform: translateX(var(--arc));
+  }
+  .section-dial:is(.expanded,:has(:focus-visible)) button i {
+    width: 5px;
+    opacity: 0;
+  }
+  .dial-scale {
+    display: block;
+    pointer-events: none;
+    position: absolute;
+    inset: 0 auto auto 0;
+    overflow: visible;
+    color: var(--dim);
+    opacity: 0;
+    transform-origin: -95px 50%;
+    transform: translateX(-50px) rotate(-14deg);
+    transition: transform .4s cubic-bezier(.22,1,.36,1), opacity .15s;
+  }
+  .section-dial:is(.expanded,:has(:focus-visible)) .dial-scale {
+    transform: translateX(0) rotate(0);
+    opacity: 1;
+  }
+  .dial-hand { transition: transform .32s cubic-bezier(.22,1,.36,1); stroke-width: 1.25; }
+}
+@media (min-width:768px) and (max-width:1080px) {
+  .section-switch { left: 8px; }
+  .section-dial:is(.expanded,:has(:focus-visible)) { background: var(--bg); }
+}
 @media (max-width:767px){
  .section-switch {top:auto;left:12px;bottom:max(12px,env(safe-area-inset-bottom));transform:none}
  .dial-toggle {display:flex;align-items:center;gap:16px;min-height:44px;padding:0 13px;border:1px solid var(--line);background:var(--bg);border-radius:2px;font-size:.8rem}
@@ -48,7 +88,8 @@ html:has(.portfolio-home) { scroll-snap-type: y mandatory; }
 /* Match the visible left edges of Newsreader capitals and Geist labels. */
 .bio-name { font-size: clamp(42px,5vw,74px); overflow: hidden; margin-bottom: 8px; }
 .home-bio:lang(en) .bio-name { margin-inline-start: -.052em; }
-.home-bio:lang(en) p:first-of-type, .home-bio:lang(en) .work-cta { margin-inline-start: -.085em; }
+.home-bio:lang(en) p:first-of-type { margin-inline-start: -.015em; }
+.home-bio:lang(en) .work-cta { margin-inline-start: -.085em; }
 .home-bio:lang(en) p + p { margin-inline-start: -.032em; }
 .home-bio:lang(zh) .bio-name { margin-inline-start: -.04em; margin-bottom: 16px; }
 .overview, .writing-slide {
@@ -91,6 +132,9 @@ html:has(.portfolio-home) { scroll-snap-type: y mandatory; }
   object-fit: cover;
   transition: transform .6s cubic-bezier(.2,.7,.25,1);
 }
+/* The lettering runs close to both edges of this white cover. */
+.overview-entry[href*="project=the-period"] .overview-image { background: white; }
+.overview-entry[href*="project=the-period"] img { object-fit: contain; }
 .overview-caption {
   display: grid;
   gap: 4px;
@@ -101,20 +145,39 @@ html:has(.portfolio-home) { scroll-snap-type: y mandatory; }
 .overview-caption:lang(en) span { margin-inline-start: -.026em; }
 .overview-caption small {
   font: 300 clamp(11px,.8vw,14px)/1.35 var(--font-geist),sans-serif;
-  color: var(--dim);
+  color: #707070;
 }
 .overview[data-sec="3"] .overview-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
-.overview[data-sec="3"] .overview-image { height: min(17vw,48svh); }
+.overview[data-sec="3"] .overview-image { height: min(23vw,46svh); }
 .overview[data-sec="5"] .overview-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .overview[data-sec="5"] .overview-image { height: min(34vw,53svh); background: transparent; }
 .overview[data-sec="5"] img { object-fit: contain; object-position: left; }
 .overview :focus-visible { outline: 1px solid var(--dim); outline-offset: 5px; }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .overview:not([data-sec="5"]) .overview-entry:is(:hover,:focus-visible) img { transform: scale(1.04); }
+  .overview:not([data-sec="5"]) .overview-entry:not([href*="project=the-period"]):is(:hover,:focus-visible) img { transform: scale(1.04); }
+}
+@media (min-width: 768px) {
+  .overview:is([data-sec="2"],[data-sec="3"]) { padding: 78px 3.5vw 32px 18vw; }
+  .overview:is([data-sec="2"],[data-sec="3"]) .overview-grid { gap: clamp(16px,2.6svh,30px) 1vw; }
+  .overview[data-sec="3"] .overview-grid { column-gap: .8vw; }
+}
+/* Let the image rows share the space remaining after the actual caption heights. */
+@media (min-width: 768px) and (min-height: 541px) {
+  .overview[data-sec="2"] .overview-grid {
+    height: min(100svh - 110px, 36vw + 240px);
+    grid-template-rows: auto repeat(2,minmax(0,1fr) auto);
+  }
+  .overview[data-sec="2"] .overview-entry {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .overview[data-sec="2"] .overview-image { height: auto; min-height: 0; }
 }
 @media (min-width: 768px) and (max-width: 1050px) {
   .overview[data-sec="3"] .overview-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .overview[data-sec="3"] .overview-image { height: min(29vw,27svh,calc((100svh - 354px) / 2)); }
+  .overview[data-sec="3"] .overview-image { height: min(34vw,29svh,calc((100svh - 314px) / 2)); }
 }
 .portfolio-home .work-cta {
   font-family: var(--font-geist), sans-serif;
@@ -306,7 +369,7 @@ body:has(.atlas) { background: #090e1d; }
 }
 @media (prefers-reduced-motion: reduce) {
   .atlas-entry, .atlas-pin[aria-pressed=true]::before { animation: none; }
-  .planet, .section-dial *, .atlas-pin::after, .fragment-form button { transition: none; }
+  .planet, .section-dial *, .section-dial button span, .section-dial button i, .atlas-pin::after, .fragment-form button { transition: none; }
 }
 
 @media (max-width: 767px) {
@@ -317,8 +380,10 @@ body:has(.atlas) { background: #090e1d; }
   }
   .overview h2 { font-size: clamp(22px,6.5vw,35px); }
   .overview header .work-cta { font-size: 13px; gap: .55em; }
-  .overview-image, .overview[data-sec="3"] .overview-image { height: min(34vw,calc((100svh - 400px) / 3)); }
-  .overview[data-sec="3"] .overview-image { height: min(46vw,calc((100svh - 390px) / 3)); }
+  .overview:is([data-sec="2"],[data-sec="3"]) { padding-inline: 4.5vw; }
+  .overview:is([data-sec="2"],[data-sec="3"]) .overview-grid { gap: 1.65svh 3vw; }
+  .overview-image { height: min(38vw,calc((100svh - 378px) / 3)); }
+  .overview[data-sec="3"] .overview-image { height: min(54vw,calc((100svh - 354px) / 3)); }
   .overview .overview-caption, .overview[data-sec="3"] .overview-caption { font-size: 16px; margin-top: 7px; gap: 3px; }
   .overview[data-sec="5"] .overview-image { height: min(60vw,45svh); }
   .writing-slide a { padding: 16px 0 !important; }
