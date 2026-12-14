@@ -1,5 +1,5 @@
 "use client";
-import { type CSSProperties, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useLang } from "../context/lang";
 
 const labels = {
@@ -7,25 +7,16 @@ const labels = {
   zh: ["开篇", "关于", "设计", "摄影", "文字", "艺术", "索引", "宇宙碎片"],
 };
 
-// Keep click targets stationary as the three nearest labels spread apart.
 const row = 32;
-function tickStyle(position: number, focus: number) {
-  return {
-    "--spread": Math.max(-1, Math.min(1, position - focus)) * 6 + "px",
-    "--lag": Math.abs(position - focus) * 12 + "ms",
-  } as CSSProperties;
-}
 
 export default function SectionDial({ active, select }: { active: number; select: (index: number) => void }) {
   const { lang } = useLang();
   const rail = useRef<HTMLElement>(null);
   const held = useRef<number | null>(null);
   const [point, setPoint] = useState<number | null>(null);
-  const [expanded, setExpanded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const items = labels[lang];
   const focus = point ?? active;
-  const first = Math.max(0, Math.min(focus - 1, items.length - 3));
   function indexAt(y: number) {
     const rows = Array.from(rail.current!.querySelectorAll<HTMLButtonElement>("[data-stop]"));
     const index = rows.findIndex(row => y < row.getBoundingClientRect().bottom);
@@ -33,6 +24,7 @@ export default function SectionDial({ active, select }: { active: number; select
   }
   function pick(i: number) {
     select(i);
+    setPoint(null);
     setMobileOpen(false);
   }
   return <div className="section-switch">
@@ -40,21 +32,18 @@ export default function SectionDial({ active, select }: { active: number; select
       {String(active + 1).padStart(2,"0")} · {items[active]} <span aria-hidden="true">≡</span>
     </button>
     <nav id="section-dial" ref={rail} aria-label={lang === "zh" ? "章节筛选" : "Section filter"}
-      className={'section-dial' + (expanded || mobileOpen ? ' expanded' : '') + (mobileOpen ? ' mobile-open' : '')}
-      onPointerEnter={e => {
-        setPoint(indexAt(e.clientY));
-        setExpanded(true);
-      }}
+      className={'section-dial' + (mobileOpen ? ' mobile-open' : '')}
+      onWheel={() => setPoint(null)}
+      onPointerEnter={e => setPoint(indexAt(e.clientY))}
       onPointerLeave={() => {
-        if (held.current === null) { setExpanded(false); setPoint(null); }
+        if (held.current === null) { setPoint(null); }
       }}
       onFocus={e => {
         const idx = Number((e.target as HTMLElement).dataset.stop);
         if (Number.isInteger(idx)) setPoint(idx);
-        setExpanded(true);
       }}
       onBlur={e => {
-        if (!e.currentTarget.contains(e.relatedTarget)) { setExpanded(false); setPoint(null); }
+        if (!e.currentTarget.contains(e.relatedTarget)) { setPoint(null); }
       }}
       onPointerDown={e => {
         if (e.button !== 0 || !e.isPrimary) return;
@@ -65,12 +54,11 @@ export default function SectionDial({ active, select }: { active: number; select
       onPointerMove={e => {
         if (e.isPrimary && (held.current === e.pointerId || e.pointerType === "mouse")) {
           setPoint(indexAt(e.clientY));
-          setExpanded(true);
         }
       }}
       onLostPointerCapture={() => {
         held.current = null;
-        if (!rail.current?.matches(":hover")) { setPoint(null); setExpanded(false); }
+        if (!rail.current?.matches(":hover")) { setPoint(null); }
       }}
       onPointerUp={e => {
         if (held.current !== e.pointerId) return;
@@ -78,7 +66,7 @@ export default function SectionDial({ active, select }: { active: number; select
         pick(indexAt(e.clientY));
       }}
       onKeyDown={e => {
-        if (e.key === "Escape") { setMobileOpen(false); setExpanded(false); setPoint(null); return; }
+        if (e.key === "Escape") { setMobileOpen(false); setPoint(null); return; }
         const idx = Number((e.target as HTMLElement).dataset.stop);
         if (!Number.isInteger(idx)) return;
         const keys: Record<string, number> = {ArrowDown: Math.min(7,idx+1), ArrowUp: Math.max(0,idx-1), Home:0, End:7};
@@ -90,12 +78,12 @@ export default function SectionDial({ active, select }: { active: number; select
       }}>
       {items.map((name, i) => (
         <button key={i} type="button" data-stop={i} aria-current={active === i ? "location" : undefined}
-          data-lens={i === focus ? "center" : i >= first && i < first + 3 ? "near" : undefined}
-          style={tickStyle(i, focus)} onClick={e => { if (e.detail === 0) pick(i); }}>
+          data-shown={i === focus ? "" : undefined}
+          onClick={e => { if (e.detail === 0) pick(i); }}>
           <i aria-hidden="true" className="dial-major" />
           {i < items.length - 1 && [1, 2, 3].map(n => (
             <i key={n} aria-hidden="true" className="dial-minor"
-              style={{ ...tickStyle(i + n / 4, focus), top: row / 2 + n * row / 4 }} />
+              style={{ top: row / 2 + n * row / 4 }} />
           ))}
           <span>{String(i+1).padStart(2,"0")}　{name}</span>
         </button>

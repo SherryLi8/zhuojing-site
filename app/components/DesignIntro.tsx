@@ -9,7 +9,7 @@ export function DesignRole() {
   );
 }
 
-export function DesignIntro() {
+export function DesignIntro({ inlineRole = false }: { inlineRole?: boolean }) {
   const { lang } = useLang();
   const company = (
     <a
@@ -21,8 +21,8 @@ export function DesignIntro() {
   );
 
   return lang === "zh" ? (
-    <>在深圳生活和工作，负责 {company} 的设计。</>
+    <>{inlineRole && <><DesignRole />，</>}在深圳生活和工作，负责 {company} 的设计。</>
   ) : (
-    <>Based in Shenzhen. Head of Design at {company}.<br />The form each project takes depends on what it needs to say.</>
+    <>{inlineRole ? <><DesignRole /> based</> : "Based"} in Shenzhen. Head of Design at {company}.<br />The form each project takes depends on what it needs to say.</>
   );
 }

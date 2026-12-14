@@ -6,19 +6,11 @@
 .dial-toggle,.dial-minor {display:none}
 
 @media (min-width:768px) {
-  /* Reserve the full label width for the photo trail, including while collapsed. */
+  /* Reserve a single label's footprint for the photo trail. */
   .section-switch { width: 202px; pointer-events: none; }
-  .section-dial {
-    pointer-events: auto;
-    --spring: cubic-bezier(.2,1.24,.34,1);
-  }
-  .section-dial.expanded { width: 100%; }
-  .section-dial button {
-    position: relative;
-    height: 32px;
-    padding-left: 35px;
-    --zoom: 1;
-  }
+  .section-dial { pointer-events: auto; }
+  .section-dial:hover { width: 100%; }
+  .section-dial button { position: relative; height: 32px; padding-left: 35px; }
   .section-dial button i {
     display: block;
     pointer-events: none;
@@ -29,61 +21,40 @@
     height: 1px;
     background: currentColor;
     transform-origin: left center;
-    transform: translateY(0) scaleX(.35);
+    transform: scaleX(.35);
     opacity: .45;
-    transition: transform .34s cubic-bezier(.3,.8,.3,1), opacity .22s;
   }
-  .section-dial button .dial-minor {
-    transform: translateY(0) scaleX(.15);
-    opacity: .14;
-  }
+  .section-dial button .dial-minor { transform: scaleX(.15); opacity: .14; }
+  /* Only the incoming stop animates. The previous label disappears immediately. */
   .section-dial button span {
     pointer-events: none;
-    transform-origin: left center;
-    transform: translateX(-13px);
+    transform: translateX(-4px);
     opacity: 0;
-    transition: transform .34s cubic-bezier(.3,.8,.3,1), opacity .16s;
   }
-  .section-dial:not(.expanded) button[aria-current] .dial-major {
-    transform: translateY(0) scaleX(1);
+  .section-dial button[data-shown] .dial-major {
+    transform: scaleX(1);
     opacity: 1;
+    transition: transform .18s ease-out;
   }
-  .section-dial:not(.expanded) button[aria-current] span { transform: translateX(0); opacity: 1; }
-  .section-dial:not(.expanded) button[aria-current] span { pointer-events: auto; }
-
-  .section-dial.expanded button[data-lens="near"] { --zoom: 1.12; }
-  .section-dial.expanded button[data-lens="center"] { --zoom: 1.32; }
-  .section-dial.expanded button i, .section-dial.expanded button span {
-    transition: transform .43s var(--spring) var(--lag), opacity .2s ease var(--lag);
+  .section-dial button[data-shown] span {
+    pointer-events: auto;
+    transform: translateX(0);
+    opacity: 1;
+    transition: transform .18s ease-out;
   }
-  .section-dial.expanded button i {
-    --length: .45;
-    transform: translateY(var(--spread)) scaleX(var(--length));
-    opacity: .58;
-  }
-  .section-dial.expanded button .dial-minor { --length: .16; opacity: .24; }
-  .section-dial.expanded button[data-lens="near"] .dial-major { --length: .66; opacity: .75; }
-  .section-dial.expanded button[data-lens="center"] .dial-major { --length: .88; opacity: .92; }
-  .section-dial.expanded button[aria-current] .dial-major { --length: 1.15; opacity: 1; }
-  .section-dial.expanded button span {
-    transform: translateY(var(--spread)) scale(var(--zoom));
-    opacity: .58;
-  }
-  .section-dial.expanded button[data-lens="near"] span { opacity: .78; }
-  .section-dial.expanded button:is([aria-current],[data-lens="center"]) span { opacity: 1; }
 }
 @media (min-width:768px) and (max-width:1160px) {
   .section-switch { left: 8px; }
-  .section-dial.expanded { background: var(--bg); }
+  .section-dial button[data-shown] span { background: var(--bg); }
 }
 @media (max-width:767px){
  .section-switch {top:auto;left:12px;bottom:max(12px,env(safe-area-inset-bottom));transform:none}
  .dial-toggle {display:flex;align-items:center;gap:16px;min-height:44px;padding:0 13px;border:1px solid var(--line);background:var(--bg);border-radius:2px;font-size:.8rem}
  .section-dial {display:none}
  .section-dial button i.dial-major {width:5px;height:1px;background:currentColor;opacity:.36;flex:none}
- .section-dial button:is([aria-current],[data-lens="center"]) i.dial-major {width:19px;opacity:1}
+ .section-dial button[data-shown] i.dial-major {width:19px;opacity:1}
  .section-dial button span {opacity:.7}
- .section-dial button:is([aria-current],[data-lens="center"]) span {opacity:1}
+ .section-dial button[data-shown] span {opacity:1}
  .section-dial.mobile-open {display:grid;position:absolute;bottom:100%;margin-bottom:5px;width:max-content;padding:4px 10px;background:var(--bg);border:1px solid var(--line)}
  .section-dial button {min-height:clamp(26px,6svh,42px)}
 }
@@ -116,12 +87,8 @@ html:has(.portfolio-home) { scroll-snap-type: y mandatory; }
 }
 
 /* Match the visible left edges of Newsreader capitals and Geist labels. */
-.bio-name { font-size: clamp(42px,5vw,74px); overflow: hidden; margin-bottom: 8px; }
-.home-bio:lang(en) .bio-name { margin-inline-start: -.052em; }
 .home-bio:lang(en) p:first-of-type { margin-inline-start: -.015em; }
 .home-bio:lang(en) .work-cta { margin-inline-start: -.085em; }
-.home-bio:lang(en) p + p { margin-inline-start: -.032em; }
-.home-bio:lang(zh) .bio-name { margin-inline-start: -.04em; margin-bottom: 16px; }
 .overview, .writing-slide {
   min-height: 100svh;
   padding: 76px 8vw 44px 18vw;
@@ -172,6 +139,13 @@ html:has(.portfolio-home) { scroll-snap-type: y mandatory; }
   font: 200 clamp(17px,1.35vw,27px)/1.15 var(--font-newsreader),serif;
   text-wrap: balance;
 }
+.overview[data-sec="2"] .overview-caption {
+  align-content: start;
+  gap: 1px;
+  line-height: 1.06;
+  margin-top: clamp(7px,1.15svh,11px);
+}
+.overview[data-sec="2"] .overview-caption small { line-height: 1.18; }
 .overview-caption:lang(en) span { margin-inline-start: -.026em; }
 .overview-caption small {
   font: 300 clamp(11px,.8vw,14px)/1.35 var(--font-geist),sans-serif;
@@ -428,39 +402,55 @@ body:has(.atlas) { background: #090e1d; }
   .overview .overview-image { height: max(48px,calc((100svh - 230px) / 2)); }
 }
 
-/* One photographic spread. Keep portrait and landscape frames upright. */
-.photo-layout { display: grid; gap: clamp(18px,3.2svh,44px); }
-.photo-spread {
-  position: relative;
-  justify-self: center;
-  /* Reserve section padding, the taller Chinese heading and the row gap. */
-  --available: calc(100svh - 110px - clamp(44px,4.56vw,87px) - clamp(18px,3.2svh,44px));
+/* Align the spread with Design's three columns. Each has four tracks. */
+.photo-layout {
+  --gutter: clamp(8px,1vw,24px);
+  --heading-gap: clamp(18px,3.2svh,44px);
+  --available: calc(100svh - 110px - clamp(44px,4.56vw,87px) - var(--heading-gap));
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: var(--heading-gap);
   width: min(100%, max(200px, 2.06 * var(--available)));
+}
+.photo-spread {
+  display: grid;
+  grid-template-columns: repeat(12,minmax(0,1fr));
+  grid-template-rows: 46fr 54fr;
+  gap: var(--gutter);
   aspect-ratio: 2.06;
 }
 .photo-print {
-  position: absolute;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
   background: #f2f1ef;
 }
 .photo-print img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.photo-print:nth-child(1) { left: 0; top: 6%; width: 25%; height: 34.4%; }
-.photo-print:nth-child(2) { left: 8%; top: 48%; width: 16%; height: 50%; }
-.photo-print:nth-child(3) { left: 29%; top: 1%; width: 30%; height: 93%; }
-.photo-print:nth-child(4) { left: 65%; top: 3%; width: 27%; height: 37%; }
-.photo-print:nth-child(5) { left: 63%; top: 53%; width: 14%; height: 43.5%; }
-.photo-print:nth-child(6) { left: 82%; top: 44%; width: 18%; height: 56%; }
-@media (max-aspect-ratio: 5/4) {
-  .photo-layout { gap: 2.5svh; }
-  .photo-spread { width: min(100%, 58svh - 116px, .58 * var(--available)); aspect-ratio: .58; }
-  .photo-print:nth-child(1) { left: 0; top: 4%; width: 40%; height: 15.5%; }
-  .photo-print:nth-child(2) { left: 5%; top: 24%; width: 33%; height: 29%; }
-  .photo-print:nth-child(3) { left: 45%; top: 0; width: 55%; height: 48%; }
-  .photo-print:nth-child(4) { left: 50%; top: 52%; width: 50%; height: 19.5%; }
-  .photo-print:nth-child(5) { left: 0; top: 59%; width: 44%; height: 38.5%; }
-  .photo-print:nth-child(6) { left: 59%; top: 75%; width: 29%; height: 25%; }
+.photo-print:nth-child(1) { grid-area: 1 / 1 / 2 / 5; }
+.photo-print:nth-child(2) { grid-area: 2 / 3 / 3 / 5; }
+.photo-print:nth-child(3) { grid-area: 1 / 5 / 3 / 9; }
+.photo-print:nth-child(4) { grid-area: 1 / 9 / 2 / 13; }
+.photo-print:nth-child(5) { grid-area: 2 / 9 / 3 / 11; }
+.photo-print:nth-child(6) { grid-area: 2 / 11 / 3 / 13; }
+@media (max-aspect-ratio: 4/5) {
+  .photo-layout {
+    --heading-gap: 2.5svh;
+    width: min(100%, 58svh - 116px, .58 * var(--available));
+    justify-self: center;
+  }
+  .photo-spread {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: 18fr 22fr 18fr 42fr;
+    aspect-ratio: .58;
+  }
+  .photo-print:nth-child(1) { grid-area: 1 / 1 / 2 / 2; }
+  .photo-print:nth-child(2) { grid-area: 2 / 1 / 4 / 2; }
+  .photo-print:nth-child(3) { grid-area: 1 / 2 / 3 / 3; }
+  .photo-print:nth-child(4) { grid-area: 3 / 2 / 4 / 3; }
+  .photo-print:nth-child(5) { grid-area: 4 / 1 / 5 / 2; }
+  .photo-print:nth-child(6) { grid-area: 4 / 2 / 5 / 3; }
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .photo-print { transition: transform .5s cubic-bezier(.2,.7,.25,1); }
-  .photo-print:is(:hover,:focus-visible) { transform: scale(1.035); }
+  .photo-print img { transition: transform .5s cubic-bezier(.2,.7,.25,1); }
+  .photo-print:is(:hover,:focus-visible) img { transform: scale(1.035); }
 }

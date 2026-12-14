@@ -4,7 +4,7 @@ import { localizedSeries } from "./lib/photo-series";
 import { imageProps, trailSrc } from "./lib/images";
 import { trails, portraits } from "./lib/home-images.json";
 import Link from "next/link";
-import { DesignIntro, DesignRole } from "./components/DesignIntro";
+import { DesignIntro } from "./components/DesignIntro";
 import SectionDial from "./components/SectionDial";
 import Fragments from "./components/Fragments";
 import { motion, AnimatePresence } from "framer-motion";
@@ -163,12 +163,12 @@ function Overview({ section, title, action, href, items }: {
 
 // Sequence individual frames for the homepage independently of the archive order.
 const frames = [
-  { id: "new-york", src: "/Images/Photos/1. New York/20220212-IMG_0612_副本.jpg", size: "21vw" },
-  { id: "guiyang", size: "14vw" },
-  { id: "florida", size: "25vw" },
-  { id: "usc", src: "/Images/Photos/USC/IMG4755-R01-034.JPG", size: "22vw" },
-  { id: "yosemite", size: "12vw" },
-  { id: "los-angeles", size: "15vw" },
+  { id: "new-york", src: "/Images/Photos/1. New York/20220212-IMG_0612_副本.jpg", size: "26vw" },
+  { id: "guiyang", size: "13vw" },
+  { id: "florida", size: "26vw" },
+  { id: "usc", src: "/Images/Photos/USC/IMG4755-R01-034.JPG", size: "26vw" },
+  { id: "yosemite", size: "13vw" },
+  { id: "los-angeles", size: "13vw" },
 ];
 
 function PhotoSpread() {
@@ -188,7 +188,7 @@ function PhotoSpread() {
             if (!photo) return null;
             return (
               <Link className="photo-print" key={frame.id} href={"/photos?series=" + frame.id}>
-                <img {...imageProps(frame.src ?? photo.img, "(max-aspect-ratio: 5/4) 50vw, " + frame.size)}
+                <img {...imageProps(frame.src ?? photo.img, "(max-aspect-ratio: 4/5) 50vw, " + frame.size)}
                   alt={`${photo.title} · ${photo.location}`} />
               </Link>
             );
@@ -612,27 +612,9 @@ export default function Home() {
 function AboutBlock() {
   const { ref, vis } = useInView(0.3);
   const { lang } = useLang();
-  const name = lang === "zh" ? "李卓璟" : "Zhuojing Li";
 
   return (
-    <div className="home-bio" data-copy ref={ref} style={{ maxWidth: "min(100%, 30em)", fontSize: "clamp(18px,1.8vw,26px)", position: "relative", zIndex: 60 }}>
-      <div className="bio-name">
-        <motion.div
-          style={{ fontFamily: "var(--font-newsreader),serif", fontWeight: 200, fontSize: "inherit", color: "var(--dark)", lineHeight: 1.1 }}
-          initial={{ y: "105%" }} animate={vis ? { y: "0%" } : {}}
-          transition={{ duration: 0.54, ease: [0.16, 1, 0.3, 1] }}
-        >{name}</motion.div>
-      </div>
-
-      <motion.p
-        style={{
-          fontFamily: "var(--font-geist),sans-serif", fontSize: "clamp(15px,1.2vw,18px)",
-          color: "var(--dark)", lineHeight: 1.35, marginBlock: "0 24px",
-        }}
-        initial={{ opacity: 0 }} animate={vis ? { opacity: 1 } : {}}
-        transition={{ duration: 0.5, delay: 0.12 }}
-      ><DesignRole /></motion.p>
-
+    <div className="home-bio" data-copy ref={ref} style={{ maxWidth: "min(100%, 34em)", fontSize: "clamp(18px,1.8vw,26px)", position: "relative", zIndex: 60 }}>
       <motion.p
         style={{
           fontFamily: "var(--font-newsreader),serif", fontWeight: 200,
@@ -641,7 +623,7 @@ function AboutBlock() {
         }}
         initial={{ opacity: 0, y: 12 }} animate={vis ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.65, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-      ><DesignIntro /></motion.p>
+      ><DesignIntro inlineRole /></motion.p>
 
       <motion.div initial={{ opacity: 0 }} animate={vis ? { opacity: 1 } : {}}
         transition={{ duration: 0.5, delay: 0.8 }}
