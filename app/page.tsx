@@ -324,8 +324,7 @@ function PhotoTrail({ images }: { images: string[] }) {
       const box = host.getBoundingClientRect();
       const cx = e.clientX, cy = e.clientY;
       if (Math.abs(box.top) > 2 || Math.hypot(cx - x, cy - y) < 104) return;
-      // A 190px square, rotated by at most 6°, fits inside a 210px square.
-      // Include extra spacing for the type and the fixed navigation.
+      // Leave a margin between the 190px photo and the text.
       const safe = 124;
       const text = copy.getBoundingClientRect();
       if (cx > text.left - safe && cx < text.right + safe &&
@@ -338,7 +337,6 @@ function PhotoTrail({ images }: { images: string[] }) {
       photo.alt = "";
       photo.style.left = (cx - box.left - 95) + "px";
       photo.style.top = (cy - box.top - 95) + "px";
-      photo.style.rotate = (Math.random() * 12 - 6) + "deg";
       photo.onload = () => photo.classList.add("ready");
       photo.onerror = () => photo.remove();
       photo.onanimationend = () => photo.remove();

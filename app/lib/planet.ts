@@ -23,14 +23,21 @@ export function drawPlanet(ctx: CanvasRenderingContext2D, night: boolean) {
   const ink = night ? "#d9e4ff" : "#263243";
   ctx.fillStyle = ink;
   ctx.strokeStyle = ink;
+  const drifting: { x: number; y: number; size: number; alpha: number }[] = [];
   for (let i = 0; i < (night ? 1650 : 490); i++) {
     const x = random() * 1000;
     const y = random() * 800;
     ctx.globalAlpha = Math.min(1, x / 90, (1000 - x) / 90, y / 90, (800 - y) / 90) * (0.15 + random() * 0.67);
     const size = 0.65 + Math.pow(random(), 5) * 2.2;
-    ctx.fillRect(x, y, size, size);
+    if (i % 4 === 0) drifting.push({ x, y, size, alpha: ctx.globalAlpha });
+    else ctx.fillRect(x, y, size, size);
   }
 
+  // Keep a fine printed texture underneath a layer of larger orbiting grains.
+  const grains: {
+    angle: number; radius: number; speed: number; height: number;
+    size: number; alpha: number;
+  }[] = [];
   function rings(front: boolean) {
     const start = front ? 0 : Math.PI;
     ctx.save();
@@ -50,10 +57,20 @@ export function drawPlanet(ctx: CanvasRenderingContext2D, night: boolean) {
       const r = u < 0.62 ? 292 + 48 * random() : u < 0.94 ? 350 + 15 * random() : 240 + 176 * random();
       const angle = start + Math.PI * random();
       const x = r * Math.cos(angle);
-      const y = r * Math.sin(angle) * 0.34 + (random() - 0.5) * 3;
-      ctx.globalAlpha = (0.2 + random() * 0.66) * (0.74 + 0.26 * Math.cos(r * 0.8));
-      ctx.fillStyle = front && x * x + y * y < 182 * 182 ? "#f6eee0" : ink;
-      ctx.fillRect(x, y, 0.8 + random() * 1.4, 0.7 + random());
+      const height = (random() - 0.5) * 3;
+      const y = r * Math.sin(angle) * 0.34 + height;
+      const alpha = (0.2 + random() * 0.66) * (0.74 + 0.26 * Math.cos(r * 0.8));
+      const w = 0.8 + random() * 1.4, h = 0.7 + random();
+      if (i % 6 === 0) {
+        grains.push({
+          angle, radius: r, speed: .16 * (330 / r) ** 1.5, height,
+          size: w + .35, alpha: Math.min(.95, alpha * 1.32),
+        });
+      } else {
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = front && x * x + y * y < 182 * 182 ? "#f6eee0" : ink;
+        ctx.fillRect(x, y, w, h);
+      }
     }
     ctx.restore();
   }
@@ -102,8 +119,7 @@ export function drawPlanet(ctx: CanvasRenderingContext2D, night: boolean) {
   ctx.globalAlpha = 1;
   ctx.drawImage(sphere(182), 318, 218, 364, 364);
   rings(true);
-  // Cache the grain, lighting and all 39,000 ring particles. Only the
-  // satellites and moving highlights need to be painted on each frame.
+  // The planet, fine grain and orbit lines stay on the base canvas.
   const moons = [
     { texture: sphere(32, true), radius: 32, path: 511, angle: -0.87, period: 52 },
     { texture: sphere(17, true), radius: 17, path: 446, angle: 2.32, period: 42.4 },
@@ -127,11 +143,40 @@ export function drawPlanet(ctx: CanvasRenderingContext2D, night: boolean) {
       sky.fill();
     }
     sky.fillStyle = ink;
+    for (const speck of drifting) {
+      const phase = seconds * (.18 + speck.size * .09) + speck.x;
+      const x = speck.x + Math.sin(phase) * 12;
+      const y = speck.y + Math.cos(phase * .8) * 8;
+      if ((x - 500)**2 + (y - 400)**2 < 184**2) continue;
+      sky.globalAlpha = speck.alpha * (.8 + .2 * Math.sin(phase * 3));
+      sky.fillRect(x, y, speck.size, speck.size);
+    }
     stars.forEach(([x,y,r], i) => {
       const pulse = Math.sin(seconds * (1.2 + i * .15) + i * 4);
       sky.globalAlpha = .78 + .22 * pulse;
       star(x, y, r * (1 + .28 * pulse));
     });
+
+    // Project in ring coordinates so all grains share the same tilt.
+    // The same particle keeps its orbit, brightness and size across frames.
+    sky.save();
+    sky.translate(500, 400);
+    sky.rotate(tilt);
+    let overPlanet = false;
+    for (const grain of grains) {
+      const phase = grain.angle + seconds * grain.speed;
+      const x = grain.radius * Math.cos(phase);
+      const y = grain.radius * Math.sin(phase) * .34 + grain.height;
+      const onDisk = x * x + y * y < 182 * 182;
+      if (onDisk && y < 0) continue;
+      if (onDisk !== overPlanet) {
+        sky.fillStyle = onDisk ? "#f6eee0" : ink;
+        overPlanet = onDisk;
+      }
+      sky.globalAlpha = grain.alpha;
+      sky.fillRect(x, y, grain.size, grain.size * .82);
+    }
+    sky.restore();
 
     // The far side of an ellipse is hidden by the planet. The inner
     // tracks move faster, with pale dust crossing the dark foreground.
