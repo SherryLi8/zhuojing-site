@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
+import SectionDial from "./components/SectionDial";
+import Fragments from "./components/Fragments";
+import "./fragments.css";
 import {
   motion, AnimatePresence,
   useSpring, useMotionValue, useScroll,
@@ -38,57 +41,6 @@ function Cursor() {
       background: hovering ? "var(--dark)" : "var(--dim)",
       translateX: sx, translateY: sy, x: "-50%", y: "-50%",
     }}/>;
-}
-
-// ─── Left progress (exact fromanother style) ──────────────────────────────────
-// fromanother: left side vertical, each item = "01 — Label"
-// Active: full opacity + dash extended; others: dimmed
-const NAV_ITEMS = [
-  { num: "01", label: "" },
-  { num: "02", label: "About" },
-  { num: "03", label: "Work" },
-  { num: "04", label: "Photos" },
-  { num: "05", label: "Writing" },
-  { num: "06", label: "Art" },
-  { num: "07", label: "Index" },
-];
-
-function SideNav({ active }: { active: number }) {
-  return (
-    <div style={{
-      position: "fixed", left: 24, top: "50%", transform: "translateY(-50%)",
-      zIndex: 100, pointerEvents: "none",
-      display: "flex", flexDirection: "column",
-    }}>
-      {NAV_ITEMS.map((item, i) => {
-        const isAct = i === active;
-        return (
-          <motion.div
-            key={i}
-            style={{
-              display: "flex", alignItems: "center",
-              padding: "4px 0",
-              fontFamily: "var(--font-geist),sans-serif",
-              fontSize: 10, letterSpacing: "0.18em", color: "var(--dim)",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <motion.div
-              animate={{ width: isAct ? 10 : 4, opacity: isAct ? 1 : 0.15 }}
-              transition={{ duration: 0.35 }}
-              style={{ height: 1, background: "var(--dim)", marginRight: 6, flexShrink: 0 }}
-            />
-            <motion.span
-              animate={{ opacity: isAct ? 1 : 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              {item.num}{item.label ? ` ${item.label}` : ""}
-            </motion.span>
-          </motion.div>
-        );
-      })}
-    </div>
-  );
 }
 
 // ─── Masked line ──────────────────────────────────────────────────────────────
@@ -270,7 +222,7 @@ const TOTAL_SLOTS = SUBS_CONFIG.reduce((a, c) => a + c.slots, 0); // 13
 // ─── Big sticky content block ─────────────────────────────────────────────────
 // fromanother: one huge sticky container, left = sub-nav, right = content
 // background barely moves, ONLY text/content cross-fades
-function ContentBlock({ onSectionChange }: { onSectionChange: (idx: number) => void }) {
+function ContentBlock() {
   const ref = useRef<HTMLDivElement>(null);
   const { lang } = useLang();
   const isMobile = useIsMobile();
@@ -288,20 +240,16 @@ function ContentBlock({ onSectionChange }: { onSectionChange: (idx: number) => v
     if (slot < 5) {
       setSub(0);
       setWorkIdx(Math.min(Math.floor(slot), works.length - 1));
-      onSectionChange(2);
     } else if (slot < 10) {
       setSub(1);
       setPhotoIdx(Math.min(Math.floor(slot - 5), photos.length - 1));
-      onSectionChange(3);
     } else if (slot < 11) {
       setSub(2);
-      onSectionChange(4);
     } else {
       setSub(3);
       setArtIdx(Math.min(Math.floor(slot - 11), 1));
-      onSectionChange(5);
     }
-  }, [onSectionChange]);
+  }, []);
 
   useEffect(() => scrollYProgress.on("change", handleScroll), [scrollYProgress, handleScroll]);
 
@@ -312,7 +260,7 @@ function ContentBlock({ onSectionChange }: { onSectionChange: (idx: number) => v
   };
 
   return (
-    <div ref={ref} style={{ height: `${TOTAL_SLOTS * 100}vh`, position: "relative" }}>
+    <div id="work-sequence" ref={ref} style={{ height: `${TOTAL_SLOTS * 100}vh`, position: "relative" }}>
       <div style={{ position: "sticky", top: 0, height: "100vh", overflow: "hidden", background: "var(--bg)" }}>
 
         {/* Content — cross-fades between sub-sections */}
@@ -642,16 +590,36 @@ export default function Home() {
     return () => window.removeEventListener("mousemove", fn);
   }, [topVis, activeNav]);
 
-  // Track active section for sidenav
+  const selectSection = useCallback((index: number) => {
+    const el = document.querySelector<HTMLElement>(`[data-sec="${index}"]`);
+    if (el) { el.scrollIntoView({ behavior: "instant" }); return; }
+    const block = document.getElementById("work-sequence");
+    if (!block) return;
+    const start = SUBS_CONFIG.slice(0, index - 2).reduce((sum, sub) => sum + sub.slots, 0);
+    const distance = block.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: window.scrollY + block.getBoundingClientRect().top + (start + 0.05) / TOTAL_SLOTS * distance, behavior: "instant" });
+  }, []);
+
   useEffect(() => {
-    const sections = document.querySelectorAll("[data-sec]");
-    const obs = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) setActiveNav(Number((e.target as HTMLElement).dataset.sec));
-      });
-    }, { threshold: 0.4 });
-    sections.forEach(s => obs.observe(s));
-    return () => obs.disconnect();
+    const block = document.getElementById("work-sequence")!;
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-sec]"));
+    function update() {
+      const rect = block.getBoundingClientRect();
+      const mid = window.innerHeight / 2;
+      if (rect.top <= mid && rect.bottom > mid) {
+        const slot = Math.max(0, -rect.top) / Math.max(1, rect.height - window.innerHeight) * TOTAL_SLOTS;
+        let end = 0;
+        const match = SUBS_CONFIG.findIndex(group => { end += group.slots; return slot < end; });
+        setActiveNav(match === -1 ? 5 : match + 2);
+      } else {
+        const current = sections.filter(section => section.getBoundingClientRect().top <= mid).pop();
+        setActiveNav(Number(current?.dataset.sec || 0));
+      }
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
   }, []);
 
   const ps: React.CSSProperties = {
@@ -662,7 +630,7 @@ export default function Home() {
   return (
     <>
       {!isMobile && <Cursor/>}
-      {!isMobile && <SideNav active={activeNav}/>}
+      <SectionDial active={activeNav} select={selectSection}/>
       {/* The ball is the cursor — never show the system pointer hand */}
       <style>{`a,button{cursor:none}`}</style>
 
@@ -749,7 +717,7 @@ export default function Home() {
         </section>
 
         {/* 03–07 — BIG STICKY CONTENT BLOCK */}
-        <ContentBlock onSectionChange={setActiveNav}/>
+        <ContentBlock/>
 
         {/* 07 — INDEX */}
         <section data-sec="6" style={{
@@ -768,6 +736,7 @@ export default function Home() {
             © 2026 · ZHUOJING LI
           </div>
         </section>
+        <Fragments/>
 
       </div>
     </>
