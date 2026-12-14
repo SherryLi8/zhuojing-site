@@ -7,22 +7,11 @@ const labels = {
   zh: ["开篇", "关于", "设计", "摄影", "文字", "艺术", "索引", "宇宙碎片"],
 };
 
-// Each tick keeps its own place in the straight rail and fans out from there.
-// Only the artwork moves. The eight 32px pointer targets stay still.
+// Keep click targets stationary as the three nearest labels spread apart.
 const row = 32;
-const half = (labels.en.length - 1) * row / 2;
-const radius = Math.hypot(100, half);
-
-function arcStyle(position: number, focus: number) {
-  const y = position * row - half;
-  const spread = Math.max(-1, Math.min(1, position - focus)) * 6;
-  const reach = Math.max(0, 7 - Math.abs(position - focus) * 3.5);
-  const angle = Math.asin(y / radius);
-  const offset = radius * Math.cos(angle) - 100;
+function tickStyle(position: number, focus: number) {
   return {
-    "--arc": (offset - 10 + reach).toFixed(2) + "px",
-    "--tilt": angle.toFixed(4) + "rad",
-    "--spread": spread + "px",
+    "--spread": Math.max(-1, Math.min(1, position - focus)) * 6 + "px",
     "--lag": Math.abs(position - focus) * 12 + "ms",
   } as CSSProperties;
 }
@@ -102,11 +91,11 @@ export default function SectionDial({ active, select }: { active: number; select
       {items.map((name, i) => (
         <button key={i} type="button" data-stop={i} aria-current={active === i ? "location" : undefined}
           data-lens={i === focus ? "center" : i >= first && i < first + 3 ? "near" : undefined}
-          style={arcStyle(i, focus)} onClick={e => { if (e.detail === 0) pick(i); }}>
+          style={tickStyle(i, focus)} onClick={e => { if (e.detail === 0) pick(i); }}>
           <i aria-hidden="true" className="dial-major" />
           {i < items.length - 1 && [1, 2, 3].map(n => (
             <i key={n} aria-hidden="true" className="dial-minor"
-              style={{ ...arcStyle(i + n / 4, focus), top: row / 2 + n * row / 4 }} />
+              style={{ ...tickStyle(i + n / 4, focus), top: row / 2 + n * row / 4 }} />
           ))}
           <span>{String(i+1).padStart(2,"0")}　{name}</span>
         </button>

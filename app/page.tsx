@@ -131,13 +131,13 @@ const awards = [
 type Preview = { src: string; title: string; detail: string; href: string };
 
 function Overview({ section, title, action, href, items }: {
-  section: 2 | 3 | 5;
+  section: 2 | 5;
   title: string;
   action: string;
   href: string;
   items: Preview[];
 }) {
-  const sizes = "(max-width: 767px) 43vw, " + (section === 2 ? "27vw" : section === 3 ? "(max-width: 1050px) 27vw, 15vw" : "37vw");
+  const sizes = "(max-width: 767px) 43vw, " + (section === 2 ? "27vw" : "37vw");
   return (
     <section className="overview" data-sec={section} aria-label={title}>
       <div className="overview-grid">
@@ -161,6 +161,44 @@ function Overview({ section, title, action, href, items }: {
   );
 }
 
+// Sequence individual frames for the homepage independently of the archive order.
+const frames = [
+  { id: "new-york", src: "/Images/Photos/1. New York/20220212-IMG_0612_副本.jpg", size: "21vw" },
+  { id: "guiyang", size: "14vw" },
+  { id: "florida", size: "25vw" },
+  { id: "usc", src: "/Images/Photos/USC/IMG4755-R01-034.JPG", size: "22vw" },
+  { id: "yosemite", size: "12vw" },
+  { id: "los-angeles", size: "15vw" },
+];
+
+function PhotoSpread() {
+  const { lang } = useLang();
+  const series = localizedSeries(lang);
+  const title = lang === "zh" ? "摄影" : "Photography";
+  return (
+    <section className="overview" data-sec="3" aria-label={title}>
+      <div className="photo-layout">
+        <header>
+          <h2>{title}</h2>
+          <Link href="/photos" className="work-cta">{lang === "zh" ? "全部照片" : "All photos"}</Link>
+        </header>
+        <div className="photo-spread">
+          {frames.map(frame => {
+            const photo = series.find(s => s.id === frame.id);
+            if (!photo) return null;
+            return (
+              <Link className="photo-print" key={frame.id} href={"/photos?series=" + frame.id}>
+                <img {...imageProps(frame.src ?? photo.img, "(max-aspect-ratio: 5/4) 50vw, " + frame.size)}
+                  alt={`${photo.title} · ${photo.location}`} />
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function ContentBlock() {
   const { lang } = useLang();
   const zh = lang === "zh";
@@ -177,15 +215,7 @@ function ContentBlock() {
           href: "/design?project=" + (work.slug ?? work.title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "")),
         }))}
       />
-      <Overview section={3} title={zh ? "摄影" : "Photography"}
-        href="/photos" action={zh ? "全部系列" : "All series"}
-        items={localizedSeries(lang).map(photo => ({
-          title: photo.title,
-          detail: photo.location,
-          src: photo.img,
-          href: "/photos?series=" + photo.id,
-        }))}
-      />
+      <PhotoSpread />
       <section data-sec="4" className="writing-slide">
         <div>
           {writings.map((w, i) => (

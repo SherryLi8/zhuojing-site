@@ -6,7 +6,7 @@
 .dial-toggle,.dial-minor {display:none}
 
 @media (min-width:768px) {
-  /* Reserve the full sweep for the photo trail, including while collapsed. */
+  /* Reserve the full label width for the photo trail, including while collapsed. */
   .section-switch { width: 202px; pointer-events: none; }
   .section-dial {
     pointer-events: auto;
@@ -28,13 +28,13 @@
     width: 20px;
     height: 1px;
     background: currentColor;
-    transform-origin: right center;
-    transform: translateX(-13px) rotate(0rad) scaleX(.35);
+    transform-origin: left center;
+    transform: translateY(0) scaleX(.35);
     opacity: .45;
     transition: transform .34s cubic-bezier(.3,.8,.3,1), opacity .22s;
   }
   .section-dial button .dial-minor {
-    transform: translateX(-17px) rotate(0rad) scaleX(.15);
+    transform: translateY(0) scaleX(.15);
     opacity: .14;
   }
   .section-dial button span {
@@ -45,7 +45,7 @@
     transition: transform .34s cubic-bezier(.3,.8,.3,1), opacity .16s;
   }
   .section-dial:not(.expanded) button[aria-current] .dial-major {
-    transform: translateX(0) rotate(0rad) scaleX(1);
+    transform: translateY(0) scaleX(1);
     opacity: 1;
   }
   .section-dial:not(.expanded) button[aria-current] span { transform: translateX(0); opacity: 1; }
@@ -58,7 +58,7 @@
   }
   .section-dial.expanded button i {
     --length: .45;
-    transform: translate(var(--arc), var(--spread)) rotate(var(--tilt)) scaleX(var(--length));
+    transform: translateY(var(--spread)) scaleX(var(--length));
     opacity: .58;
   }
   .section-dial.expanded button .dial-minor { --length: .16; opacity: .24; }
@@ -66,7 +66,7 @@
   .section-dial.expanded button[data-lens="center"] .dial-major { --length: .88; opacity: .92; }
   .section-dial.expanded button[aria-current] .dial-major { --length: 1.15; opacity: 1; }
   .section-dial.expanded button span {
-    transform: translate(var(--arc), var(--spread)) scale(var(--zoom));
+    transform: translateY(var(--spread)) scale(var(--zoom));
     opacity: .58;
   }
   .section-dial.expanded button[data-lens="near"] span { opacity: .78; }
@@ -177,8 +177,6 @@ html:has(.portfolio-home) { scroll-snap-type: y mandatory; }
   font: 300 clamp(11px,.8vw,14px)/1.35 var(--font-geist),sans-serif;
   color: #707070;
 }
-.overview[data-sec="3"] .overview-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
-.overview[data-sec="3"] .overview-image { height: min(23vw,46svh); }
 .overview[data-sec="5"] .overview-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .overview[data-sec="5"] .overview-image { height: min(34vw,53svh); background: transparent; }
 .overview[data-sec="5"] img { object-fit: contain; object-position: left; }
@@ -188,8 +186,7 @@ html:has(.portfolio-home) { scroll-snap-type: y mandatory; }
 }
 @media (min-width: 768px) {
   .overview:is([data-sec="2"],[data-sec="3"]) { padding: 78px 3.5vw 32px 18vw; }
-  .overview:is([data-sec="2"],[data-sec="3"]) .overview-grid { gap: clamp(16px,2.6svh,30px) 1vw; }
-  .overview[data-sec="3"] .overview-grid { column-gap: .8vw; }
+  .overview[data-sec="2"] .overview-grid { gap: clamp(16px,2.6svh,30px) 1vw; }
 }
 /* Let the image rows share the space remaining after the actual caption heights. */
 @media (min-width: 768px) and (min-height: 541px) {
@@ -204,10 +201,6 @@ html:has(.portfolio-home) { scroll-snap-type: y mandatory; }
     row-gap: 0;
   }
   .overview[data-sec="2"] .overview-image { height: auto; min-height: 0; }
-}
-@media (min-width: 768px) and (max-width: 1050px) {
-  .overview[data-sec="3"] .overview-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .overview[data-sec="3"] .overview-image { height: min(34vw,29svh,calc((100svh - 314px) / 2)); }
 }
 .portfolio-home .work-cta {
   font-family: var(--font-geist), sans-serif;
@@ -405,33 +398,69 @@ body:has(.atlas) { background: #090e1d; }
 
 @media (max-width: 767px) {
   .overview, .writing-slide { padding: 64px 6vw 60px; }
-  .overview .overview-grid, .overview[data-sec="3"] .overview-grid {
+  .overview .overview-grid {
     grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 2.1svh 4vw;
   }
   .overview h2 { font-size: clamp(22px,6.5vw,35px); }
   .overview header .work-cta { font-size: 13px; gap: .55em; }
   .overview:is([data-sec="2"],[data-sec="3"]) { padding-inline: 4.5vw; }
-  .overview:is([data-sec="2"],[data-sec="3"]) .overview-grid { gap: 1.65svh 3vw; }
+  .overview[data-sec="2"] .overview-grid { gap: 1.65svh 3vw; }
   .overview-image { height: min(38vw,calc((100svh - 378px) / 3)); }
-  .overview[data-sec="3"] .overview-image { height: min(54vw,calc((100svh - 354px) / 3)); }
-  .overview .overview-caption, .overview[data-sec="3"] .overview-caption { font-size: 16px; margin-top: 7px; gap: 3px; }
+  .overview .overview-caption { font-size: 16px; margin-top: 7px; gap: 3px; }
   .overview[data-sec="5"] .overview-image { height: min(60vw,45svh); }
   .writing-slide a { padding: 16px 0 !important; }
 }
 @media (max-height: 660px) {
   .overview-caption small { display: none; }
   .overview-grid { row-gap: 14px; }
-  .overview-image, .overview[data-sec="3"] .overview-image { height: min(23vw,calc((100svh - 294px) / 2)); }
+  .overview-image { height: min(23vw,calc((100svh - 294px) / 2)); }
 }
 @media (max-height: 660px) and (max-width: 767px) {
-  .overview-image, .overview[data-sec="3"] .overview-image { height: min(34vw,calc((100svh - 316px) / 3)); }
+  .overview-image { height: min(34vw,calc((100svh - 316px) / 3)); }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .overview { padding-block: 54px 42px; }
-  .overview .overview-grid, .overview[data-sec="3"] .overview-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px 2vw; }
+  .overview .overview-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px 2vw; }
   .overview[data-sec="5"] .overview-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .overview h2 { font-size: 24px; }
-  .overview .overview-caption, .overview[data-sec="3"] .overview-caption { margin-top: 5px; }
-  .overview .overview-image, .overview[data-sec="3"] .overview-image { height: max(48px,calc((100svh - 230px) / 2)); }
+  .overview .overview-caption { margin-top: 5px; }
+  .overview .overview-image { height: max(48px,calc((100svh - 230px) / 2)); }
+}
+
+/* One photographic spread. Keep portrait and landscape frames upright. */
+.photo-layout { display: grid; gap: clamp(18px,3.2svh,44px); }
+.photo-spread {
+  position: relative;
+  justify-self: center;
+  /* Reserve section padding, the taller Chinese heading and the row gap. */
+  --available: calc(100svh - 110px - clamp(44px,4.56vw,87px) - clamp(18px,3.2svh,44px));
+  width: min(100%, max(200px, 2.06 * var(--available)));
+  aspect-ratio: 2.06;
+}
+.photo-print {
+  position: absolute;
+  overflow: hidden;
+  background: #f2f1ef;
+}
+.photo-print img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-print:nth-child(1) { left: 0; top: 6%; width: 25%; height: 34.4%; }
+.photo-print:nth-child(2) { left: 8%; top: 48%; width: 16%; height: 50%; }
+.photo-print:nth-child(3) { left: 29%; top: 1%; width: 30%; height: 93%; }
+.photo-print:nth-child(4) { left: 65%; top: 3%; width: 27%; height: 37%; }
+.photo-print:nth-child(5) { left: 63%; top: 53%; width: 14%; height: 43.5%; }
+.photo-print:nth-child(6) { left: 82%; top: 44%; width: 18%; height: 56%; }
+@media (max-aspect-ratio: 5/4) {
+  .photo-layout { gap: 2.5svh; }
+  .photo-spread { width: min(100%, 58svh - 116px, .58 * var(--available)); aspect-ratio: .58; }
+  .photo-print:nth-child(1) { left: 0; top: 4%; width: 40%; height: 15.5%; }
+  .photo-print:nth-child(2) { left: 5%; top: 24%; width: 33%; height: 29%; }
+  .photo-print:nth-child(3) { left: 45%; top: 0; width: 55%; height: 48%; }
+  .photo-print:nth-child(4) { left: 50%; top: 52%; width: 50%; height: 19.5%; }
+  .photo-print:nth-child(5) { left: 0; top: 59%; width: 44%; height: 38.5%; }
+  .photo-print:nth-child(6) { left: 59%; top: 75%; width: 29%; height: 25%; }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .photo-print { transition: transform .5s cubic-bezier(.2,.7,.25,1); }
+  .photo-print:is(:hover,:focus-visible) { transform: scale(1.035); }
 }
