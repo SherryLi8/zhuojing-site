@@ -196,19 +196,19 @@ function ContentBlock() {
     const next = sub === 0 ? works[workIdx + 1] ?? photos[0]
       : sub === 1 ? photos[photoIdx + 1]
       : sub === 2 ? artPieces[0] : artPieces[artIdx + 1];
-    if (!next || !ref.current) return;
+    if (!next || !ref.current || !nearby) return;
     const block = ref.current.getBoundingClientRect();
     if (block.top > window.innerHeight || block.bottom < 0) return;
     const timer = window.setTimeout(() => {
       const image = new Image();
-      const props = imageProps(next.img, sub === 0 && workIdx + 1 < works.length ? "52vw" : "46vw");
+      const props = imageProps(next.img, sub === 0 && workIdx + 1 < works.length ? "(max-width: 767px) 88vw, 52vw" : "(max-width: 767px) 88vw, 46vw");
       image.fetchPriority = "low";
       image.sizes = props.sizes;
       image.srcset = props.srcSet;
       image.src = props.src;
     }, 180);
     return () => window.clearTimeout(timer);
-  }, [sub, workIdx, photoIdx, artIdx]);
+  }, [nearby, sub, workIdx, photoIdx, artIdx]);
 
   const contentStyle: React.CSSProperties = {
     position: "absolute", inset: 0,
@@ -226,7 +226,7 @@ function ContentBlock() {
           {/* ── Work ── photos-style: text left, large image right ── */}
           <AnimatePresence mode="wait">
             {nearby && sub === 0 && (
-              <motion.div key={`work-${workIdx}`}
+              <motion.div className="work-slide" key={`work-${workIdx}`}
                 style={{ ...contentStyle, justifyContent: "space-between", alignItems: "center", gap: "4vw" }}
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.34, ease: [0.25, 0, 0, 1] }}
@@ -259,7 +259,7 @@ function ContentBlock() {
                   style={{ flexShrink: 0 }}
                 >
                   {works[workIdx].img ? (
-                    <img {...imageProps(works[workIdx].img, "52vw", true)} alt={works[workIdx].title}
+                    <img {...imageProps(works[workIdx].img, "(max-width: 767px) 88vw, 52vw", true)} alt={works[workIdx].title}
                       style={{
                         maxHeight: "calc(100vh - 100px)",
                         maxWidth: "52vw",
@@ -277,7 +277,7 @@ function ContentBlock() {
             {/* ── Photos ── */}
             {sub === 1 && (
               <AnimatePresence mode="wait">
-                <motion.div key={`photo-${photoIdx}`}
+                <motion.div className="work-slide" key={`photo-${photoIdx}`}
                   style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", padding: isMobile ? "0 6vw" : "0 8vw 0 18vw" }}
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                   transition={{ duration: 0.5, ease: [0.25, 0, 0, 1] }}
@@ -314,7 +314,7 @@ function ContentBlock() {
                   >
                     {photos[photoIdx].img ? (
                       <img
-                        {...imageProps(photos[photoIdx].img, "46vw", true)}
+                        {...imageProps(photos[photoIdx].img, "(max-width: 767px) 88vw, 46vw", true)}
                         alt={photos[photoIdx].title}
                         style={{ maxHeight: "72vh", maxWidth: "46vw", width: "auto", height: "auto", display: "block" }}
                       />
@@ -373,7 +373,7 @@ function ContentBlock() {
             {/* ── Art ── same pattern as Photos: 01/02 paging ── */}
             {sub === 3 && (
               <AnimatePresence mode="wait">
-                <motion.div key={`art-${artIdx}`}
+                <motion.div className="work-slide" key={`art-${artIdx}`}
                   style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", padding: isMobile ? "0 6vw" : "0 8vw 0 18vw" }}
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                   transition={{ duration: 0.5, ease: [0.25, 0, 0, 1] }}
@@ -402,7 +402,7 @@ function ContentBlock() {
                     style={{ flexShrink: 0, maxHeight: "72vh", display: "flex", alignItems: "center" }}
                   >
                     <img
-                      {...imageProps(artPieces[artIdx].img, "46vw", true)}
+                      {...imageProps(artPieces[artIdx].img, "(max-width: 767px) 88vw, 46vw", true)}
                       alt={artPieces[artIdx].title}
                       style={{ maxHeight: "72vh", maxWidth: "46vw", width: "auto", height: "auto", display: "block" }}
                     />
@@ -701,7 +701,7 @@ const aboutContent = {
     name: "Zhuojing Li",
     lines: [
       "I design identities, books and objects in Shenzhen.",
-      "In one of my books, a crane loses a few lines with every turn of the page.",
+      "In one book, a crane sheds a few lines with each page.",
       "I’m interested in what disappears with them.",
     ],
   },

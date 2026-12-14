@@ -204,3 +204,14 @@ body:has(.atlas) { background: #090e1d; }
   .atlas-entry, .atlas-pin[aria-pressed=true]::before { animation: none; }
   .planet, .section-dial *, .atlas-pin::after, .fragment-form button { transition: none; }
 }
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .work-slide { flex-direction: column-reverse; gap: 3svh !important; justify-content: center !important; padding-top: 52px !important; padding-bottom: 60px !important; }
+  .work-slide > div:first-child { width: 100% !important; max-width: none !important; margin: 0 !important; }
+  .work-slide > div:first-child > div { margin-bottom: 10px !important; }
+  .work-slide img { max-width: 88vw !important; max-height: 42svh !important; }
+}
+@media (max-width: 767px) and (orientation: landscape) {
+  .work-slide > div:first-child { max-width: 36vw !important; }
+  .work-slide img { max-width: 46vw !important; }
+}
