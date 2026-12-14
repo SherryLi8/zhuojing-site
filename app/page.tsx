@@ -629,8 +629,8 @@ export default function Home() {
                   transition={{ duration: 0.5, ease: [0.25, 0, 0, 1] }}
                   style={{ lineHeight: 1.55 }}
                 >
-                  <ML text="一只鹤，减到第几笔，"        delay={0.1}  s={ps}/>
-                  <ML text="就不再长寿了？" delay={0.45} s={ps}/>
+                  <ML text="以我观物，" delay={0.1} s={ps}/>
+                  <ML text="故物皆著我之色彩。" delay={0.45} s={ps}/>
                 </motion.div>
               ) : (
                 <motion.div key="en" initial={{ opacity: 0, filter: "blur(8px)" }}
@@ -639,8 +639,8 @@ export default function Home() {
                   transition={{ duration: 0.5, ease: [0.25, 0, 0, 1] }}
                   style={{ lineHeight: 1.55 }}
                 >
-                  <ML text="How many lines can I take away"                        delay={0.1}  s={ps}/>
-                  <ML text="before a crane loses its thousand years?" delay={0.45} s={ps}/>
+                  <ML text="Through my eyes," delay={0.1} s={ps}/>
+                  <ML text="the world takes on my colors." delay={0.45} s={ps}/>
                 </motion.div>
               )}
             </AnimatePresence>
