@@ -1,4 +1,5 @@
 "use client";
+import { imageProps } from "../lib/images";
 // v2
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -7,12 +8,6 @@ import { TOP_BAR_HEIGHT } from "../components/TopBar";
 import { useLang } from "../context/lang";
 import { useIsMobile } from "../hooks/useIsMobile";
 
-// Serve Next.js-optimized copies of the multi-MB originals so pages load fast
-const optSrc = (src: string, w = 1200) => {
-  let clean = src;
-  try { clean = decodeURIComponent(src); } catch { /* keep as-is */ }
-  return `/_next/image?url=${encodeURIComponent(clean)}&w=${w}&q=75`;
-};
 
 // ─── i18n ─────────────────────────────────────────────────────────────────────
 const TAG_LABELS: Record<string, Record<string, string>> = {
@@ -402,18 +397,18 @@ function DetailPanel({ work }: { work: typeof works[0] | null }) {
             if (Array.isArray(entry)) {
               return (
                 <div key={i} style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>
-                  <img src={optSrc(entry[0], 1200)} alt={`${work.title} ${i + 1}a`} style={{ width: "50%", display: "block", objectFit: "cover", aspectRatio: "3/4" }} />
-                  <img src={optSrc(entry[1], 1200)} alt={`${work.title} ${i + 1}b`} style={{ width: "50%", display: "block", objectFit: "cover", aspectRatio: "3/4" }} />
+                  <img {...imageProps(entry[0], "(max-width: 767px) 46vw, (max-width: 1400px) calc(25vw - 90px), calc(50vw - 440px)", i === 0)} alt={`${work.title} ${i + 1}a`} style={{ width: "50%", height: "auto", display: "block", objectFit: "cover", aspectRatio: "3/4" }} />
+                  <img {...imageProps(entry[1], "(max-width: 767px) 46vw, (max-width: 1400px) calc(25vw - 90px), calc(50vw - 440px)", i === 0)} alt={`${work.title} ${i + 1}b`} style={{ width: "50%", height: "auto", display: "block", objectFit: "cover", aspectRatio: "3/4" }} />
                 </div>
               );
             }
             if (typeof entry === "object" && "src" in entry) {
               return (
-                <img key={i} src={optSrc(entry.src, 1200)} alt={`${work.title} ${i + 1}`}
-                  style={{ width: "100%", display: "block", clipPath: `inset(${entry.cropY}px 0 ${entry.cropY}px 0)` }} />
+                <img key={i} {...imageProps(entry.src, "(max-width: 767px) 92vw, (max-width: 1400px) calc(50vw - 180px), calc(100vw - 880px)", i === 0)} alt={`${work.title} ${i + 1}`}
+                  style={{ width: "100%", height: "auto", display: "block", clipPath: `inset(${entry.cropY}px 0 ${entry.cropY}px 0)` }} />
               );
             }
-            return <img key={i} src={optSrc(entry, 1200)} alt={`${work.title} ${i + 1}`} style={{ width: "100%", height: "auto", display: "block" }} />;
+            return <img key={i} {...imageProps(entry, "(max-width: 767px) 92vw, (max-width: 1400px) calc(50vw - 180px), calc(100vw - 880px)", i === 0)} alt={`${work.title} ${i + 1}`} style={{ width: "100%", height: "auto", display: "block" }} />;
           })}
         </div>
       ) : (
@@ -422,7 +417,7 @@ function DetailPanel({ work }: { work: typeof works[0] | null }) {
           background: work.img ? undefined : "var(--placeholder)",
           marginBottom: 28, overflow: "hidden", flexShrink: 0,
         }}>
-          {work.img && <img src={optSrc(work.img, 1200)} alt={work.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+          {work.img && <img {...imageProps(work.img, "(max-width: 767px) 92vw, (max-width: 1400px) calc(50vw - 180px), calc(100vw - 880px)", true)} alt={work.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
         </div>
       )}
 
@@ -430,7 +425,7 @@ function DetailPanel({ work }: { work: typeof works[0] | null }) {
       {"video" in work && (work as typeof work & { video?: string }).video && (
         <video
           src={(work as typeof work & { video: string }).video}
-          controls
+          controls preload="none"
           style={{ width: "100%", display: "block", marginBottom: 28 }}
         />
       )}
@@ -608,7 +603,7 @@ export default function Design() {
         marginLeft: isMobile ? 0 : NAV_WIDTH,
         flex: 1,
         display: "grid",
-        gridTemplateColumns: isMobile ? "1fr" : "min(50%, 600px) 1fr",
+        gridTemplateColumns: isMobile ? "1fr" : "min(50%, 600px) minmax(0, 1fr)",
         minHeight: "100dvh",
       }}>
 
@@ -688,7 +683,7 @@ export default function Design() {
 
           {/* Project rows */}
           <div>
-            {filtered.map((work) => {
+            {filtered.map((work, i) => {
               const isSelected = selected?.num === work.num;
               const isDimmed = selected
                 ? !isSelected

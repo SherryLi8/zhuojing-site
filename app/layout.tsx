@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { LangProvider } from "./context/lang";
 import PageTransition from "./components/PageTransition";
 import TopBar from "./components/TopBar";
+import { AtlasProvider } from "./context/atlas";
 import "./globals.css";
+import "./fragments.css";
 
 const geist = Geist({
   variable: "--font-geist",
@@ -31,9 +33,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LangProvider>
           <TopBar />
           <Suspense>
-            <PageTransition>
-              {children}
-            </PageTransition>
+            <AtlasProvider>
+              <PageTransition>{children}</PageTransition>
+            </AtlasProvider>
           </Suspense>
         </LangProvider>
       </body>

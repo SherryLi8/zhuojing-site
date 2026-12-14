@@ -1,4 +1,5 @@
 "use client";
+import { imageProps } from "../lib/images";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Nav, { NAV_WIDTH } from "../components/Nav";
@@ -6,12 +7,6 @@ import { useLang } from "../context/lang";
 import { TOP_BAR_HEIGHT } from "../lib/constants";
 import { useIsMobile } from "../hooks/useIsMobile";
 
-// Serve Next.js-optimized copies of the multi-MB originals so pages load fast
-const optSrc = (src: string, w = 1200) => {
-  let clean = src;
-  try { clean = decodeURIComponent(src); } catch { /* keep as-is */ }
-  return `/_next/image?url=${encodeURIComponent(clean)}&w=${w}&q=75`;
-};
 
 const P = "/Images/Photos";
 
@@ -132,7 +127,7 @@ export default function Photos() {
       <div style={{
         marginLeft: isMobile ? 0 : NAV_WIDTH, flex: 1,
         display: "grid",
-        gridTemplateColumns: isMobile ? "1fr" : `1fr 280px`,
+        gridTemplateColumns: isMobile ? "minmax(0, 1fr)" : "minmax(0, 1fr) 280px",
         minHeight: "100dvh",
       }}>
 
@@ -153,7 +148,7 @@ export default function Photos() {
             }}>{ui.title}</h1>
 
             {/* Series tabs — animated underline */}
-            <div style={{ display: "flex", gap: 20, alignItems: "baseline" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px 20px", alignItems: "baseline" }}>
               {series.map(s => {
                 const isActive = activeId === s.id;
                 return (
@@ -219,14 +214,14 @@ export default function Photos() {
               style={{ display: "flex", gap: 24, alignItems: "flex-start" }}
             >
               {/* Left column: odd-indexed */}
-              <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 24 }}>
+              <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 24 }}>
                 {photos.filter((_, i) => i % 2 === 0).map((p, i) => (
                   <motion.div key={p.id + "L"}
                     initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: i * 0.07, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.5, delay: Math.min(i, 2) * 0.05, ease: [0.16, 1, 0.3, 1] }}
                   >
                     {p.src ? (
-                      <img src={optSrc(p.src, 1200)} alt={`${activeSeries.title} ${i * 2 + 1}`}
+                      <img {...imageProps(p.src, "(max-width: 767px) calc(50vw - 32px), max(220px, calc(50vw - 300px))", i === 0)} alt={`${activeSeries.title} ${i * 2 + 1}`}
                         style={{ width: "100%", height: "auto", display: "block" }} />
                     ) : (
                       <div style={{ aspectRatio: p.aspect, background: "var(--placeholder)" }} />
@@ -235,14 +230,14 @@ export default function Photos() {
                 ))}
               </div>
               {/* Right column: even-indexed — offset down for rhythm */}
-              <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 24, marginTop: 80 }}>
+              <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 24, marginTop: 80 }}>
                 {photos.filter((_, i) => i % 2 === 1).map((p, i) => (
                   <motion.div key={p.id + "R"}
                     initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.05 + i * 0.07, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.5, delay: 0.05 + Math.min(i, 2) * 0.05, ease: [0.16, 1, 0.3, 1] }}
                   >
                     {p.src ? (
-                      <img src={optSrc(p.src, 1200)} alt={`${activeSeries.title} ${i * 2 + 2}`}
+                      <img {...imageProps(p.src, "(max-width: 767px) calc(50vw - 32px), max(220px, calc(50vw - 300px))", i === 0)} alt={`${activeSeries.title} ${i * 2 + 2}`}
                         style={{ width: "100%", height: "auto", display: "block" }} />
                     ) : (
                       <div style={{ aspectRatio: p.aspect, background: "var(--placeholder)" }} />

@@ -1,47 +1,17 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
+import { imageProps, trailSrc } from "./lib/images";
+import { trails, portraits } from "./lib/home-images.json";
 import Link from "next/link";
 import SectionDial from "./components/SectionDial";
 import Fragments from "./components/Fragments";
-import "./fragments.css";
 import {
   motion, AnimatePresence,
-  useSpring, useMotionValue, useScroll,
+  useScroll,
 } from "framer-motion";
 import { useLang } from "./context/lang";
 import { TOP_BAR_HEIGHT } from "./components/TopBar";
 import { useIsMobile } from "./hooks/useIsMobile";
-
-// ─── Cursor ───────────────────────────────────────────────────────────────────
-function Cursor() {
-  const x = useMotionValue(-200), y = useMotionValue(-200);
-  const sx = useSpring(x, { damping: 20, stiffness: 600, mass: 0.2 });
-  const sy = useSpring(y, { damping: 20, stiffness: 600, mass: 0.2 });
-  const [hovering, setHovering] = useState(false);
-  useEffect(() => {
-    const fn = (e: MouseEvent) => { x.set(e.clientX); y.set(e.clientY); };
-    window.addEventListener("mousemove", fn);
-    return () => window.removeEventListener("mousemove", fn);
-  }, [x, y]);
-  // Over anything clickable the ball grows and turns solid — a CTA hint
-  useEffect(() => {
-    const fn = (e: MouseEvent) => {
-      const t = e.target as HTMLElement | null;
-      setHovering(!!t?.closest("a,button,[role='button']"));
-    };
-    window.addEventListener("mouseover", fn);
-    return () => window.removeEventListener("mouseover", fn);
-  }, []);
-  return <motion.div
-    animate={{ scale: hovering ? 2 : 1 }}
-    transition={{ duration: 0.2, ease: [0.25, 0, 0, 1] }}
-    style={{
-      position: "fixed", top: 0, left: 0, pointerEvents: "none", zIndex: 9999,
-      width: 14, height: 14, borderRadius: "50%",
-      background: hovering ? "var(--dark)" : "var(--dim)",
-      translateX: sx, translateY: sy, x: "-50%", y: "-50%",
-    }}/>;
-}
 
 // ─── Masked line ──────────────────────────────────────────────────────────────
 function ML({ text, delay = 0, s }: { text: string; delay?: number; s?: React.CSSProperties }) {
@@ -82,52 +52,6 @@ function Wheel({ size = 108, text = "DESIGN · WORDS · PHOTOS · ABOUT · " }: 
     </motion.div>
   );
 }
-
-// ─── Cursor scatter image pools ───────────────────────────────────────────────
-// Section 01 — design / work images
-const CURSOR_IMAGES = [
-  "/Images/ZENTEA/主图.png",
-  "/Images/ZENTEA/盒装.jpg",
-  "/Images/Seasons/主图.jpeg",
-  "/Images/Seasons/帆布包.jpg",
-  "/Images/Chocolate/主图.jpg",
-  "/Images/Orient/主图.jpeg",
-  "/Images/龙鳞装/2.JPG",
-  "/Images/八月花神/主图.png",
-  "/Images/Photos/1. New York/Featured.jpg",
-  "/Images/Photos/2.Guiyang/LP.jpg",
-  "/Images/Photos/Los Angeles/LP主图.jpg",
-  "/Images/Photos/Yosemite/000236660001_副本.jpg",
-  "/Images/Photos/USC/LP主图.JPG",
-];
-
-// Section 02 — personal / life photos
-const PROFILE_CURSOR_IMAGES = [
-  "/Images/About-Profile.JPG",
-  "/Images/profile/IMG_2962.JPG",
-  "/Images/profile/IMG_3792.jpg",
-  "/Images/profile/IMG_3793.jpg",
-  "/Images/profile/IMG_3794.jpg",
-  "/Images/profile/IMG_3796.jpg",
-  "/Images/profile/IMG_3812.jpg",
-  "/Images/profile/IMG_4042.JPG",
-  "/Images/profile/IMG_4043.JPG",
-  "/Images/profile/IMG_4046.JPG",
-  "/Images/profile/beauty_1750087225962.JPG",
-  "/Images/profile/classicu%202025-09-23%20011810.147.JPG",
-  "/Images/profile/dfuns%202026-05-09%201856434AD1BDEC6164.JPG",
-  "/Images/profile/dfuns%202026-05-28%202341187B7F3AC34DEC.JPG",
-  "/Images/profile/dqs%202025-05-15%20180936.798.JPG",
-  "/Images/profile/dqs%202026-05-14%2023030190C30BFD1532.JPG",
-];
-
-// Trail images render at 190px — serve Next.js-optimized copies (w=384)
-// instead of the multi-MB originals, so the first hover has no download lag
-const trailSrc = (src: string, w = 384) => {
-  let clean = src;
-  try { clean = decodeURIComponent(src); } catch { /* keep as-is */ }
-  return `/_next/image?url=${encodeURIComponent(clean)}&w=${w}&q=75`;
-};
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 const works = [
@@ -226,6 +150,7 @@ function ContentBlock() {
   const ref = useRef<HTMLDivElement>(null);
   const { lang } = useLang();
   const isMobile = useIsMobile();
+  const [nearby, setNearby] = useState(false);
   const [sub, setSub] = useState(0);
   const [workIdx, setWorkIdx] = useState(0);
   const [photoIdx, setPhotoIdx] = useState(0);
@@ -251,7 +176,39 @@ function ContentBlock() {
     }
   }, []);
 
-  useEffect(() => scrollYProgress.on("change", handleScroll), [scrollYProgress, handleScroll]);
+  useEffect(() => {
+    handleScroll(scrollYProgress.get());
+    return scrollYProgress.on("change", handleScroll);
+  }, [scrollYProgress, handleScroll]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNearby(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "75% 0px" });
+    observer.observe(ref.current!);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const next = sub === 0 ? works[workIdx + 1] ?? photos[0]
+      : sub === 1 ? photos[photoIdx + 1]
+      : sub === 2 ? artPieces[0] : artPieces[artIdx + 1];
+    if (!next || !ref.current) return;
+    const block = ref.current.getBoundingClientRect();
+    if (block.top > window.innerHeight || block.bottom < 0) return;
+    const timer = window.setTimeout(() => {
+      const image = new Image();
+      const props = imageProps(next.img, sub === 0 && workIdx + 1 < works.length ? "52vw" : "46vw");
+      image.fetchPriority = "low";
+      image.sizes = props.sizes;
+      image.srcset = props.srcSet;
+      image.src = props.src;
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [sub, workIdx, photoIdx, artIdx]);
 
   const contentStyle: React.CSSProperties = {
     position: "absolute", inset: 0,
@@ -268,11 +225,11 @@ function ContentBlock() {
 
           {/* ── Work ── photos-style: text left, large image right ── */}
           <AnimatePresence mode="wait">
-            {sub === 0 && (
+            {nearby && sub === 0 && (
               <motion.div key={`work-${workIdx}`}
                 style={{ ...contentStyle, justifyContent: "space-between", alignItems: "center", gap: "4vw" }}
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                transition={{ duration: 0.65, ease: [0.25, 0, 0, 1] }}
+                transition={{ duration: 0.34, ease: [0.25, 0, 0, 1] }}
               >
                 {/* Left: metadata */}
                 <div style={{ flexShrink: 0, maxWidth: 280 }}>
@@ -287,8 +244,8 @@ function ContentBlock() {
                   <div style={{ fontFamily: "var(--font-newsreader),serif", fontWeight: 200, fontSize: "clamp(15px,1.1vw,17px)", color: "var(--dim)", lineHeight: 1.7, marginBottom: 28 }}>
                     {lang === "zh" ? works[workIdx].noteZh : works[workIdx].note}
                   </div>
-                  <Link href={`/design?project=${"slug" in works[workIdx] ? (works[workIdx] as typeof works[0] & { slug: string }).slug : works[workIdx].title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "")}`} style={{ fontSize: 12, letterSpacing: "0.2em", color: "var(--dim)", fontFamily: "var(--font-geist),sans-serif" }}>
-                    {lang === "zh" ? "查看项目 →" : "VIEW PROJECT →"}
+                  <Link className="work-cta" href={`/design?project=${"slug" in works[workIdx] ? (works[workIdx] as typeof works[0] & { slug: string }).slug : works[workIdx].title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "")}`} style={{ fontSize: 12, letterSpacing: "0.2em", color: "var(--dim)", fontFamily: "var(--font-geist),sans-serif" }}>
+                    {lang === "zh" ? "查看项目" : "View project"}
                   </Link>
                 </div>
 
@@ -298,11 +255,11 @@ function ContentBlock() {
                   initial={{ opacity: 0, clipPath: "inset(6% 0 6% 0)" }}
                   animate={{ opacity: 1, clipPath: "inset(0% 0 0% 0)" }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.54, ease: [0.16, 1, 0.3, 1] }}
                   style={{ flexShrink: 0 }}
                 >
                   {works[workIdx].img ? (
-                    <img src={trailSrc(works[workIdx].img, 1200)} alt={works[workIdx].title}
+                    <img {...imageProps(works[workIdx].img, "52vw", true)} alt={works[workIdx].title}
                       style={{
                         maxHeight: "calc(100vh - 100px)",
                         maxWidth: "52vw",
@@ -342,22 +299,22 @@ function ContentBlock() {
                       fontSize: 10, letterSpacing: "0.24em", color: "var(--faint)",
                       fontFamily: "var(--font-geist),sans-serif", marginBottom: 36,
                     }}>{lang === "zh" ? photos[photoIdx].seriesZh : photos[photoIdx].series.toUpperCase()}</div>
-                    <Link href={`/photos?series=${photos[photoIdx].id}`} style={{
+                    <Link className="work-cta" href={`/photos?series=${photos[photoIdx].id}`} style={{
                       fontSize: 11, letterSpacing: "0.2em", color: "var(--dim)",
                       fontFamily: "var(--font-geist),sans-serif",
-                    }}>{lang === "zh" ? "查看全部 →" : "VIEW ALL →"}</Link>
+                    }}>{lang === "zh" ? "查看全部" : "View all"}</Link>
                   </div>
                   {/* Right: image — natural proportions, no crop */}
                   <motion.div
                     key={`img-${photoIdx}`}
                     initial={{ clipPath: "inset(6% 0 6% 0)" }}
                     animate={{ clipPath: "inset(0% 0 0% 0)" }}
-                    transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.54, ease: [0.16, 1, 0.3, 1] }}
                     style={{ flexShrink: 0, maxHeight: "72vh", display: "flex", alignItems: "center" }}
                   >
                     {photos[photoIdx].img ? (
                       <img
-                        src={trailSrc(photos[photoIdx].img, 1200)}
+                        {...imageProps(photos[photoIdx].img, "46vw", true)}
                         alt={photos[photoIdx].title}
                         style={{ maxHeight: "72vh", maxWidth: "46vw", width: "auto", height: "auto", display: "block" }}
                       />
@@ -373,7 +330,7 @@ function ContentBlock() {
             {sub === 2 && (
               <motion.div key="writing" style={contentStyle}
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                transition={{ duration: 0.65, ease: [0.25, 0, 0, 1] }}
+                transition={{ duration: 0.34, ease: [0.25, 0, 0, 1] }}
               >
                 <div style={{ width: "100%" }}>
                   {writings.map((w, i) => (
@@ -432,8 +389,8 @@ function ContentBlock() {
                     <div style={{ fontSize: 10, letterSpacing: "0.24em", color: "var(--faint)", fontFamily: "var(--font-geist),sans-serif", marginBottom: 36 }}>
                       {lang === "zh" ? artPieces[artIdx].mediumZh.toUpperCase() : artPieces[artIdx].medium.toUpperCase()} · {artPieces[artIdx].year}
                     </div>
-                    <Link href="/art" style={{ fontSize: 11, letterSpacing: "0.2em", color: "var(--dim)", fontFamily: "var(--font-geist),sans-serif" }}>
-                      {lang === "zh" ? "查看全部 →" : "VIEW ALL →"}
+                    <Link className="work-cta" href="/art" style={{ fontSize: 11, letterSpacing: "0.2em", color: "var(--dim)", fontFamily: "var(--font-geist),sans-serif" }}>
+                      {lang === "zh" ? "查看全部" : "View all"}
                     </Link>
                   </div>
                   {/* Right: image */}
@@ -441,11 +398,11 @@ function ContentBlock() {
                     key={`aimg-${artIdx}`}
                     initial={{ clipPath: "inset(6% 0 6% 0)" }}
                     animate={{ clipPath: "inset(0% 0 0% 0)" }}
-                    transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.54, ease: [0.16, 1, 0.3, 1] }}
                     style={{ flexShrink: 0, maxHeight: "72vh", display: "flex", alignItems: "center" }}
                   >
                     <img
-                      src={trailSrc(artPieces[artIdx].img, 1200)}
+                      {...imageProps(artPieces[artIdx].img, "46vw", true)}
                       alt={artPieces[artIdx].title}
                       style={{ maxHeight: "72vh", maxWidth: "46vw", width: "auto", height: "auto", display: "block" }}
                     />
@@ -523,7 +480,6 @@ function FinalNav() {
 export default function Home() {
   const { lang } = useLang();
   const isMobile = useIsMobile();
-  const [phase, setPhase]   = useState<"zh"|"both">("zh");
   const [topVis, setTopVis] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeNav, setActiveNav] = useState(0);
@@ -536,9 +492,8 @@ export default function Home() {
   const scrollTimerRef = useRef<ReturnType<typeof setTimeout>|null>(null);
 
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase("both"), 1700);
     const t2 = setTimeout(() => setTopVis(true),  3000);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    return () => clearTimeout(t2);
   }, []);
 
   // Arrow disappears on first scroll + pause scatter while scrolling
@@ -554,21 +509,20 @@ export default function Home() {
     return () => window.removeEventListener("scroll", fn);
   }, []);
 
-  // Preload cursor scatter images so the first hover has no delay
+  // Only keep the next two cursor images warm, and skip touch-only devices.
   useEffect(() => {
-    [...CURSOR_IMAGES, ...PROFILE_CURSOR_IMAGES].forEach((src) => {
-      const img = new Image();
-      img.src = trailSrc(src);
-    });
-  }, []);
-
-  // Cursor scatter: section 0 = design images, section 1 = profile images
-  useEffect(() => {
-    if (!topVis) return;
+    if (activeNav > 1 || isMobile || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const pool = activeNav === 0 ? trails : portraits;
+    let next = Math.floor(Math.random() * pool.length);
+    function preload(offset: number) {
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = trailSrc(pool[(next + offset) % pool.length]);
+    }
+    preload(0);
+    preload(1);
     const fn = (e: MouseEvent) => {
-      if (isScrollingRef.current) return;          // pause during scroll
-      if (activeNav !== 0 && activeNav !== 1) return;
-      const pool = activeNav === 0 ? CURSOR_IMAGES : PROFILE_CURSOR_IMAGES;
+      if (isScrollingRef.current || (e.target as Element)?.closest("button, a, nav, input, label")) return;
       // Dead zone: section 0 = 300px around center; section 1 = left text area
       if (activeNav === 0) {
         const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
@@ -580,7 +534,9 @@ export default function Home() {
       const dy = e.clientY - lastSpawnRef.current.y;
       if (dx*dx + dy*dy < 72000) return; // ~268px threshold — less frequent
       lastSpawnRef.current = { x: e.clientX, y: e.clientY };
-      const src = pool[Math.floor(Math.random() * pool.length)];
+      const src = pool[next];
+      next = (next + 1) % pool.length;
+      preload(1);
       const rot = (Math.random() - 0.5) * 12;
       const id = ++cursorIdRef.current;
       setCursorImgs(prev => [...prev.slice(-4), { id, x: e.clientX, y: e.clientY, src: trailSrc(src), rot }]);
@@ -588,7 +544,7 @@ export default function Home() {
     };
     window.addEventListener("mousemove", fn);
     return () => window.removeEventListener("mousemove", fn);
-  }, [topVis, activeNav]);
+  }, [activeNav, isMobile]);
 
   const selectSection = useCallback((index: number) => {
     const el = document.querySelector<HTMLElement>(`[data-sec="${index}"]`);
@@ -629,11 +585,7 @@ export default function Home() {
 
   return (
     <>
-      {!isMobile && <Cursor/>}
       <SectionDial active={activeNav} select={selectSection}/>
-      {/* The ball is the cursor — never show the system pointer hand */}
-      <style>{`a,button{cursor:none}`}</style>
-
       {/* Cursor scatter images — behind content text */}
       <AnimatePresence>
         {cursorImgs.map(img => (
@@ -641,7 +593,7 @@ export default function Home() {
             key={img.id}
             src={img.src}
             initial={{ opacity: 0, scale: 0.92, y: 6 }}
-            animate={{ opacity: 0.82, scale: 1, y: 0 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -4 }}
             transition={{ duration: 0.32, ease: [0.25, 0, 0, 1] }}
             style={{
@@ -657,7 +609,7 @@ export default function Home() {
           />
         ))}
       </AnimatePresence>
-      <div style={{ cursor: "none" }}>
+      <div className="portfolio-home">
 
         {/* 01 — POEM */}
         <section data-sec="0" style={{
@@ -668,7 +620,7 @@ export default function Home() {
         }}>
 
           {/* Poem */}
-          <div style={{ textAlign: "center", marginBottom: "6vh", position: "relative", zIndex: 60 }}>
+          <div style={{ textAlign: "center", padding: "0 6vw", textWrap: "balance", marginBottom: "6vh", position: "relative", zIndex: 60 }}>
             <AnimatePresence mode="wait">
               {lang === "zh" ? (
                 <motion.div key="zh" initial={{ opacity: 0, filter: "blur(8px)" }}
@@ -677,8 +629,8 @@ export default function Home() {
                   transition={{ duration: 0.5, ease: [0.25, 0, 0, 1] }}
                   style={{ lineHeight: 1.55 }}
                 >
-                  <ML text="以我观物，"        delay={0.1}  s={ps}/>
-                  <ML text="故物皆著我之色彩。" delay={0.45} s={ps}/>
+                  <ML text="一只鹤，减到第几笔，"        delay={0.1}  s={ps}/>
+                  <ML text="就不再长寿了？" delay={0.45} s={ps}/>
                 </motion.div>
               ) : (
                 <motion.div key="en" initial={{ opacity: 0, filter: "blur(8px)" }}
@@ -687,8 +639,8 @@ export default function Home() {
                   transition={{ duration: 0.5, ease: [0.25, 0, 0, 1] }}
                   style={{ lineHeight: 1.55 }}
                 >
-                  <ML text="A world,"                        delay={0.1}  s={ps}/>
-                  <ML text="built through my way of seeing." delay={0.45} s={ps}/>
+                  <ML text="How many lines can I take away"                        delay={0.1}  s={ps}/>
+                  <ML text="before a crane loses its thousand years?" delay={0.45} s={ps}/>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -723,7 +675,7 @@ export default function Home() {
         <section data-sec="6" style={{
           minHeight: "100vh", background: "var(--bg)", position: "relative",
           display: "flex", flexDirection: "column", justifyContent: "center",
-          cursor: "none", borderTop: "1px solid var(--line)",
+          borderTop: "1px solid var(--line)",
         }}>
           <FinalNav/>
           {/* Copyright pinned to bottom */}
@@ -748,17 +700,17 @@ const aboutContent = {
   en: {
     name: "Zhuojing Li",
     lines: [
-      "A designer who never quite settled into a single medium.",
-      "The idea leads; the medium follows.",
-      "Design is my honest way of looking at the world.",
+      "I design identities, books and objects in Shenzhen.",
+      "In one of my books, a crane loses a few lines with every turn of the page.",
+      "I’m interested in what disappears with them.",
     ],
   },
   zh: {
     name: "李卓璟",
     lines: [
-      "一个始终没在单一媒介里安顿下来的设计师。",
-      "想法先行，媒介是手段。",
-      "归根结底，做设计是我诚实地注视世界的方式。",
+      "我在深圳做品牌，也做书和器物。",
+      "在我做的一本书里，每翻一页，鹤就少几笔。",
+      "我在意的是，跟着笔画一起消失的东西。",
     ],
   },
 };
@@ -769,12 +721,12 @@ function AboutBlock() {
   const c = aboutContent[lang];
 
   return (
-    <div ref={ref} style={{ maxWidth: 680, position: "relative", zIndex: 60 }}>
+    <div ref={ref} style={{ maxWidth: "min(100%, 29em)", fontSize: "clamp(18px,1.8vw,26px)", position: "relative", zIndex: 60 }}>
       <div style={{ overflow: "hidden", marginBottom: 24 }}>
         <motion.div
           style={{ fontFamily: "var(--font-newsreader),serif", fontWeight: 200, fontSize: "clamp(42px,5vw,74px)", color: "var(--dark)", lineHeight: 1.05 }}
           initial={{ y: "105%" }} animate={vis ? { y: "0%" } : {}}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.54, ease: [0.16, 1, 0.3, 1] }}
         >{c.name}</motion.div>
       </div>
 
@@ -784,7 +736,7 @@ function AboutBlock() {
             <motion.p
               style={{
                 fontFamily: "var(--font-newsreader),serif", fontWeight: 200,
-                fontSize: "clamp(18px,1.8vw,26px)", lineHeight: 1.65, color: "var(--dim)",
+                fontSize: "inherit", lineHeight: 1.55, textWrap: "pretty", color: "var(--dim)",
                 margin: 0,
               }}
               initial={{ y: "110%" }} animate={vis ? { y: "0%" } : {}}
@@ -797,10 +749,10 @@ function AboutBlock() {
       <motion.div initial={{ opacity: 0 }} animate={vis ? { opacity: 1 } : {}}
         transition={{ duration: 0.5, delay: 0.8 }}
       >
-        <Link href="/about" style={{
+        <Link className="work-cta" href="/about" style={{
           fontFamily: "var(--font-geist),sans-serif",
           fontSize: 12, letterSpacing: "0.18em", color: "var(--dim)",
-        }}>{lang === "zh" ? "完整简介 →" : "FULL BIO →"}</Link>
+        }}>{lang === "zh" ? "更多关于我" : "More about me"}</Link>
       </motion.div>
     </div>
   );

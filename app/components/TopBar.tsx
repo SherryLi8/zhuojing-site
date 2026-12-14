@@ -1,4 +1,5 @@
 "use client";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useLang } from "../context/lang";
 import { TOP_BAR_HEIGHT } from "../lib/constants";
@@ -9,39 +10,20 @@ export default function TopBar() {
   const { lang, toggle } = useLang();
   const isMobile = useIsMobile();
 
+  const atlas = usePathname() === "/fragments";
   return (
-    <div style={{
+    <div className={atlas ? "atlas-bar" : undefined} style={{
       position: "fixed", top: 0, left: 0, right: 0,
       height: TOP_BAR_HEIGHT, zIndex: 300,
       background: "var(--bg)", borderBottom: "1px solid var(--line)",
       display: "flex", alignItems: "center", justifyContent: "space-between",
       padding: isMobile ? "0 20px 0 52px" : "0 40px",
     }}>
-      {/* Left: name + badge — optically aligned */}
-      <div style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
-        <Link href="/" style={{ textDecoration: "none" }}>
-          <span style={{
-            fontFamily: "var(--font-newsreader),serif",
-            fontWeight: 200, fontSize: 15, letterSpacing: "0.14em",
-            color: "var(--dark)", lineHeight: 1,
-          }}>
-            Zhuojing Li
-          </span>
-        </Link>
-        {!isMobile && <span style={{
-          display: "inline-flex", alignItems: "center", gap: 6,
-          fontSize: 11, letterSpacing: "0.12em", color: "var(--dim)",
-          border: "1px solid var(--line)", borderRadius: 20,
-          padding: "3px 9px", fontFamily: "var(--font-geist),sans-serif",
-          verticalAlign: "middle", position: "relative", top: "-1px",
-        }}>
-          <span style={{
-            width: 5, height: 5, borderRadius: "50%",
-            background: "#7aab7a", display: "inline-block", flexShrink: 0,
-          }}/>
-          OPEN TO FREELANCE
-        </span>}
-      </div>
+      <Link href="/" style={{
+        fontFamily: "var(--font-newsreader),serif",
+        fontWeight: 200, fontSize: 15, letterSpacing: "0.14em",
+        color: "var(--dark)", lineHeight: 1, padding: "12px 0",
+      }}>Zhuojing Li</Link>
 
       {/* Right: language toggle */}
       <button onClick={toggle} style={{

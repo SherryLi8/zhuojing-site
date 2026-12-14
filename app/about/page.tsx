@@ -1,4 +1,5 @@
 "use client";
+import { imageProps } from "../lib/images";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Nav, { NAV_WIDTH } from "../components/Nav";
@@ -115,19 +116,13 @@ function SLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Serve Next.js-optimized copies of the multi-MB originals so pages load fast
-const optSrc = (src: string, w = 1200) => {
-  let clean = src;
-  try { clean = decodeURIComponent(src); } catch { /* keep as-is */ }
-  return `/_next/image?url=${encodeURIComponent(clean)}&w=${w}&q=75`;
-};
 
 // ─── Content data ─────────────────────────────────────────────────────────────
 const data = {
   en: {
     name: "Zhuojing Li",
     tagline: "BRAND IDENTITY · PACKAGING · UI/UX",
-    bio: "A multidisciplinary designer. Born in Guiyang, China, trained in New York and Los Angeles, now based in Shenzhen. The idea comes first; the medium follows. Design is my honest way of looking at the world.",
+    bio: "A multidisciplinary designer. Born in Guiyang, China, trained in New York and Los Angeles, now based in Shenzhen. I design visual identities, books, packaging and interfaces. My research looks at what happens to cultural symbols when designers simplify them.",
     workTitle: "WORK EXPERIENCE",
     projectsTitle: "PROJECTS",
     educationTitle: "EDUCATION",
@@ -198,7 +193,7 @@ const data = {
   zh: {
     name: "李卓璟",
     tagline: "品牌设计 · 包装设计 · UI/UX",
-    bio: "跨媒介设计师。生于贵阳，中国，求学于纽约与洛杉矶，现居深圳。想法先行，媒介随后。做设计是我诚实地注视世界的方式。",
+    bio: "跨媒介设计师。生于贵阳，求学于纽约与洛杉矶，现居深圳。我做品牌、书籍、包装和界面，也研究一个文化符号被简化后，还能留下多少原来的意思。",
     workTitle: "工作经历",
     projectsTitle: "项目经历",
     educationTitle: "教育背景",
@@ -300,7 +295,7 @@ export default function About() {
             padding: isMobile ? "24px 20px" : "48px 40px",
           }}
         >
-          <img src={optSrc("/Images/profile/IMG_2962.JPG", 828)} alt="Zhuojing Li"
+          <img {...imageProps("/Images/profile/IMG_2962.JPG", "(max-width: 767px) 90vw, calc(50vw - 180px)", true)} alt="Zhuojing Li"
             style={{ maxHeight: "100%", maxWidth: "100%", width: "auto", height: "auto", display: "block", objectFit: "contain" }} />
         </motion.div>
 
