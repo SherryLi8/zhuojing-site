@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { imageProps, trailSrc } from "./lib/images";
 import { trails, portraits } from "./lib/home-images.json";
 import Link from "next/link";
+import { DesignIntro, DesignRole } from "./components/DesignIntro";
 import SectionDial from "./components/SectionDial";
 import Fragments from "./components/Fragments";
 import {
@@ -696,29 +697,10 @@ export default function Home() {
 }
 
 // ─── About block ──────────────────────────────────────────────────────────────
-const aboutContent = {
-  en: {
-    name: "Zhuojing Li",
-    role: "Head of Design at SlashVibe",
-    lines: [
-      "I’m a full-stack designer based in Shenzhen, focused on AI hardware.",
-      "At SlashVibe, I work on everything from the interface on our desktop controller to the visuals for our global Kickstarter launch.",
-    ],
-  },
-  zh: {
-    name: "李卓璟",
-    role: "SlashVibe 设计负责人",
-    lines: [
-      "我在深圳做全栈设计，专注于 AI 硬件。",
-      "在 SlashVibe，我设计桌面控制器的交互界面，也和团队一起通过 Kickstarter 把产品推向海外。",
-    ],
-  },
-};
-
 function AboutBlock() {
   const { ref, vis } = useInView(0.3);
   const { lang } = useLang();
-  const c = aboutContent[lang];
+  const name = lang === "zh" ? "李卓璟" : "Zhuojing Li";
 
   return (
     <div ref={ref} style={{ maxWidth: "min(100%, 29em)", fontSize: "clamp(18px,1.8vw,26px)", position: "relative", zIndex: 60 }}>
@@ -727,7 +709,7 @@ function AboutBlock() {
           style={{ fontFamily: "var(--font-newsreader),serif", fontWeight: 200, fontSize: "clamp(42px,5vw,74px)", color: "var(--dark)", lineHeight: 1.05 }}
           initial={{ y: "105%" }} animate={vis ? { y: "0%" } : {}}
           transition={{ duration: 0.54, ease: [0.16, 1, 0.3, 1] }}
-        >{c.name}</motion.div>
+        >{name}</motion.div>
       </div>
 
       <motion.p
@@ -737,23 +719,17 @@ function AboutBlock() {
         }}
         initial={{ opacity: 0 }} animate={vis ? { opacity: 1 } : {}}
         transition={{ duration: 0.5, delay: 0.12 }}
-      >{c.role}</motion.p>
+      ><DesignRole /></motion.p>
 
-      <div style={{ display: "grid", gap: 12, marginBottom: 32 }}>
-        {c.lines.map((line, i) => (
-          <div key={i} style={{ overflow: "hidden" }}>
-            <motion.p
-              style={{
-                fontFamily: "var(--font-newsreader),serif", fontWeight: 200,
-                fontSize: "inherit", lineHeight: 1.55, textWrap: "pretty", color: "var(--dim)",
-                margin: 0,
-              }}
-              initial={{ y: "110%" }} animate={vis ? { y: "0%" } : {}}
-              transition={{ duration: 0.75, delay: 0.2 + i * 0.14, ease: [0.16, 1, 0.3, 1] }}
-            >{line}</motion.p>
-          </div>
-        ))}
-      </div>
+      <motion.p
+        style={{
+          fontFamily: "var(--font-newsreader),serif", fontWeight: 200,
+          fontSize: "inherit", lineHeight: 1.55, textWrap: "pretty", color: "var(--dim)",
+          margin: "0 0 32px",
+        }}
+        initial={{ opacity: 0, y: 12 }} animate={vis ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.65, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      ><DesignIntro /></motion.p>
 
       <motion.div initial={{ opacity: 0 }} animate={vis ? { opacity: 1 } : {}}
         transition={{ duration: 0.5, delay: 0.8 }}

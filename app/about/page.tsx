@@ -2,6 +2,7 @@
 import { imageProps } from "../lib/images";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { DesignIntro, DesignRole } from "../components/DesignIntro";
 import Nav, { NAV_WIDTH } from "../components/Nav";
 import { useLang } from "../context/lang";
 import { TOP_BAR_HEIGHT } from "../components/TopBar";
@@ -121,8 +122,7 @@ function SLabel({ children }: { children: React.ReactNode }) {
 const data = {
   en: {
     name: "Zhuojing Li",
-    tagline: "Head of Design at SlashVibe",
-    bio: "I’m a full-stack designer based in Shenzhen. I design interfaces for AI hardware and help bring these products to international markets. I was born in Guiyang and studied design in New York and Los Angeles. My research explores how cultural symbols change as designers simplify them.",
+    bio: "I was born in Guiyang and studied design in New York and Los Angeles. My research explores how cultural symbols change as designers simplify them.",
     workTitle: "WORK EXPERIENCE",
     projectsTitle: "PROJECTS",
     educationTitle: "EDUCATION",
@@ -192,8 +192,7 @@ const data = {
   },
   zh: {
     name: "李卓璟",
-    tagline: "SlashVibe 设计负责人",
-    bio: "我是一名常驻深圳的全栈设计师，专注于 AI 硬件与品牌出海。我出生于贵阳，曾在纽约和洛杉矶学习设计，也一直在研究文化符号在简化过程中如何改变含义。",
+    bio: "我出生于贵阳，曾在纽约和洛杉矶学习设计，也一直在研究文化符号在简化过程中如何改变含义。",
     workTitle: "工作经历",
     projectsTitle: "项目经历",
     educationTitle: "教育背景",
@@ -318,12 +317,12 @@ export default function About() {
             <p style={{
               fontFamily: "var(--font-geist),sans-serif", fontSize: "clamp(15px,1.2vw,18px)",
               color: "var(--dark)", lineHeight: 1.5, margin: "0 0 24px",
-            }}>{c.tagline}</p>
+            }}><DesignRole /></p>
             <p style={{
               fontFamily: "var(--font-newsreader),serif", fontWeight: 200,
               fontSize: "clamp(18px,1.45vw,22px)", lineHeight: 1.8, color: "var(--dim)",
               maxWidth: 460, marginBottom: 56,
-            }}>{c.bio}</p>
+            }}><DesignIntro />{lang === "zh" ? "" : " "}{c.bio}</p>
           </FadeUp>
 
           {/* Work Experience */}
