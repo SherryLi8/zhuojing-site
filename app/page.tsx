@@ -163,12 +163,11 @@ function Overview({ section, title, action, href, items }: {
 
 // Sequence individual frames for the homepage independently of the archive order.
 const frames = [
-  { id: "new-york", src: "/Images/Photos/1. New York/20220212-IMG_0612_副本.jpg", size: "26vw" },
-  { id: "guiyang", size: "13vw" },
-  { id: "florida", size: "26vw" },
+  { id: "new-york", size: "26vw" },
+  { id: "florida", src: "/Images/Photos/Florida/IMG_3825_副本.jpg", size: "26vw" },
   { id: "usc", src: "/Images/Photos/USC/IMG4755-R01-034.JPG", size: "26vw" },
+  { id: "guiyang", size: "13vw" },
   { id: "yosemite", size: "13vw" },
-  { id: "los-angeles", size: "13vw" },
 ];
 
 function PhotoSpread() {
@@ -187,8 +186,8 @@ function PhotoSpread() {
             const photo = series.find(s => s.id === frame.id);
             if (!photo) return null;
             return (
-              <Link className="photo-print" key={frame.id} href={"/photos?series=" + frame.id}>
-                <img {...imageProps(frame.src ?? photo.img, "(max-aspect-ratio: 4/5) 50vw, " + frame.size)}
+              <Link className="photo-print" style={{ gridArea: frame.id }} key={frame.id} href={"/photos?series=" + frame.id}>
+                <img {...imageProps(frame.src ?? photo.img, `(max-aspect-ratio: 4/5) ${frame.id === "usc" ? "91vw" : "50vw"}, ${frame.size}`)}
                   alt={`${photo.title} · ${photo.location}`} />
               </Link>
             );
