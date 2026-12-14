@@ -133,7 +133,7 @@ const data = {
         org: "SlashVibe",
         role: "Head of Design",
         period: "Sep 2026 — present",
-        desc: "I joined SlashVibe’s founding team to design a desktop controller for AI agents. I lead design across the brand, device and app interfaces, packaging and website. I also led the creative work for our global Kickstarter campaign. It launched in November 2026, reached its funding goal on day one and earned a Project We Love badge.",
+        desc: "I’m part of the founding team at SlashVibe, where we build a desktop controller for AI agents. I work across brand and product design, from the device and app interfaces to the packaging, website and global Kickstarter campaign.",
       },
       {
         org: "Beijing Shangchao Creative Souvenirs Development Co., Ltd.",
@@ -204,7 +204,7 @@ const data = {
         org: "SlashVibe",
         role: "设计负责人",
         period: "2026年9月 — 至今",
-        desc: "作为 SlashVibe 创始团队的一员，我负责这款 AI 智能体桌面控制器的品牌视觉、设备与应用界面、包装和官网设计。我也主导了 Kickstarter 海外众筹的创意与设计。项目于 2026 年 11 月上线，首日达成筹款目标，并获 Kickstarter「Project We Love」推荐。",
+        desc: "我是 SlashVibe 创始团队的一员。我们在做一款用来操作 AI 智能体的桌面控制器。我负责品牌和产品界面设计，也为包装、官网和 Kickstarter 海外众筹做视觉设计。",
       },
       {
         org: "北京尚潮创意纪念品开发有限公司",

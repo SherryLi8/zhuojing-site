@@ -701,16 +701,16 @@ const aboutContent = {
     name: "Zhuojing Li",
     role: "Head of Design at SlashVibe",
     lines: [
-      "I’m a full-stack designer based in Shenzhen, focused on brand identity, packaging and product interfaces for AI hardware.",
-      "I led the design of our global Kickstarter campaign, which reached its funding goal on day one.",
+      "I’m a full-stack designer based in Shenzhen, focused on AI hardware.",
+      "At SlashVibe, I work on everything from the interface on our desktop controller to the visuals for our global Kickstarter launch.",
     ],
   },
   zh: {
     name: "李卓璟",
     role: "SlashVibe 设计负责人",
     lines: [
-      "我是一名常驻深圳的全栈设计师，专注于 AI 硬件的品牌视觉、包装与交互设计。",
-      "我主导了 SlashVibe 在 Kickstarter 上的海外众筹设计，项目上线首日就达成了筹款目标。",
+      "我在深圳做全栈设计，专注于 AI 硬件。",
+      "在 SlashVibe，我设计桌面控制器的交互界面，也和团队一起通过 Kickstarter 把产品推向海外。",
     ],
   },
 };
