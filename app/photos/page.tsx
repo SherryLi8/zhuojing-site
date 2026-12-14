@@ -13,6 +13,9 @@ const P = "/Images/Photos";
 
 // ─── Photo grids ──────────────────────────────────────────────────────────────
 const photoGrids: Record<string, { id: string; aspect: string; src: string }[]> = {
+  "november": ["lake", "light", "boat", "tower"].map(id => ({
+    id, aspect: "2/3", src: `${P}/November/${id}.webp`,
+  })),
   "new-york": [
     { id: "ny1", aspect: "3/2", src: `${P}/1. New York/20220212-IMG_0614_副本.jpg` },
     { id: "ny2", aspect: "2/3", src: `${P}/1. New York/IMG_0577_副本.jpg` },
@@ -86,14 +89,14 @@ export default function Photos() {
   const { lang } = useLang();
   const isMobile = useIsMobile();
   const series = localizedSeries(lang);
-  const [activeId, setActiveId] = useState("new-york");
+  const [activeId, setActiveId] = useState("november");
   const activeSeries = series.find(s => s.id === activeId) ?? series[0];
   const photos = photoGrids[activeId as keyof typeof photoGrids] ?? [];
 
   // Pre-select series from URL param ?series=new-york
   useEffect(() => {
     const slug = new URLSearchParams(window.location.search).get("series");
-    if (slug && photoGrids[slug as keyof typeof photoGrids]) setActiveId(slug);
+    if (slug && Object.prototype.hasOwnProperty.call(photoGrids, slug)) setActiveId(slug);
   }, []);
 
   const ui = {

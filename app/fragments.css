@@ -420,8 +420,8 @@ body:has(.atlas) { background: #090e1d; }
   grid-template-columns: repeat(12,minmax(0,1fr));
   grid-template-rows: 46fr 54fr;
   grid-template-areas:
-    "new-york new-york new-york new-york usc     usc     usc      usc      florida florida florida florida"
-    "new-york new-york new-york new-york guiyang guiyang yosemite yosemite florida florida florida florida";
+    "november november november november usc     usc     usc      usc      florida florida florida florida"
+    "november november november november guiyang guiyang yosemite yosemite florida florida florida florida";
   gap: var(--gutter);
   aspect-ratio: 2.06;
 }
@@ -442,7 +442,7 @@ body:has(.atlas) { background: #090e1d; }
     grid-template-columns: repeat(2,minmax(0,1fr));
     grid-template-rows: 36fr 28fr 36fr;
     grid-template-areas:
-      "new-york florida"
+      "november florida"
       "usc usc"
       "guiyang yosemite";
     aspect-ratio: .54;

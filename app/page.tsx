@@ -163,11 +163,11 @@ function Overview({ section, title, action, href, items }: {
 
 // Sequence individual frames for the homepage independently of the archive order.
 const frames = [
-  { id: "new-york", size: "26vw" },
+  { id: "november", size: "26vw" },
   { id: "florida", src: "/Images/Photos/Florida/IMG_3825_副本.jpg", size: "26vw" },
   { id: "usc", src: "/Images/Photos/USC/IMG4755-R01-034.JPG", size: "26vw" },
-  { id: "guiyang", size: "13vw" },
-  { id: "yosemite", size: "13vw" },
+  { id: "guiyang", src: "/Images/Photos/2.Guiyang/未命名-13.jpg", size: "13vw" },
+  { id: "yosemite", src: "/Images/Photos/Yosemite/000236660009_副本.jpg", size: "13vw" },
 ];
 
 function PhotoSpread() {
