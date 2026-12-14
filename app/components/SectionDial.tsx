@@ -7,34 +7,24 @@ const labels = {
   zh: ["开篇", "关于", "设计", "摄影", "文字", "艺术", "索引", "宇宙碎片"],
 };
 
-// Keep the eight hit areas in place while the marks swing out along a circle.
+// Each tick keeps its own place in the straight rail and fans out from there.
+// Only the artwork moves. The eight 32px pointer targets stay still.
 const row = 32;
 const half = (labels.en.length - 1) * row / 2;
-const pivot = 100;
-const radius = Math.hypot(pivot, half);
-const angle = (y: number) => Math.asin(y / radius) * 180 / Math.PI;
-const stops = labels.en.map((_, i) => {
-  const y = i * row - half;
-  return { angle: angle(y), offset: Math.sqrt(radius ** 2 - y ** 2) - pivot };
-});
-const ticks = stops.flatMap((stop, i) => {
-  const next = stops[i + 1];
-  return next ? [0, 1, 2, 3].map(j => stop.angle + (next.angle - stop.angle) * j / 4) : [stop.angle];
-});
+const radius = Math.hypot(100, half);
 
-function DialScale({ index }: { index: number }) {
-  return (
-    <svg className="dial-scale" width="88" height="256" viewBox="0 0 88 256" aria-hidden="true">
-      <g transform={`translate(${5 - pivot} 128)`} stroke="currentColor">
-        {ticks.map((degrees, i) => (
-          <line key={i} transform={`rotate(${degrees})`} x1={radius - (i % 4 ? 3 : 9)}
-            x2={radius} y1="0" y2="0" opacity={i % 4 ? .25 : .65} />
-        ))}
-        <line className="dial-hand" style={{ transform: `rotate(${stops[index].angle}deg)` }}
-          x1={radius - 18} x2={radius + 2} y1="0" y2="0" />
-      </g>
-    </svg>
-  );
+function arcStyle(position: number, focus: number) {
+  const y = position * row - half;
+  const spread = Math.max(-1, Math.min(1, position - focus)) * 6;
+  const reach = Math.max(0, 7 - Math.abs(position - focus) * 3.5);
+  const angle = Math.asin(y / radius);
+  const offset = radius * Math.cos(angle) - 100;
+  return {
+    "--arc": (offset - 10 + reach).toFixed(2) + "px",
+    "--tilt": angle.toFixed(4) + "rad",
+    "--spread": spread + "px",
+    "--lag": Math.abs(position - focus) * 12 + "ms",
+  } as CSSProperties;
 }
 
 export default function SectionDial({ active, select }: { active: number; select: (index: number) => void }) {
@@ -45,6 +35,8 @@ export default function SectionDial({ active, select }: { active: number; select
   const [expanded, setExpanded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const items = labels[lang];
+  const focus = point ?? active;
+  const first = Math.max(0, Math.min(focus - 1, items.length - 3));
   function indexAt(y: number) {
     const rows = Array.from(rail.current!.querySelectorAll<HTMLButtonElement>("[data-stop]"));
     const index = rows.findIndex(row => y < row.getBoundingClientRect().bottom);
@@ -53,27 +45,51 @@ export default function SectionDial({ active, select }: { active: number; select
   function pick(i: number) {
     select(i);
     setMobileOpen(false);
-    setPoint(null);
   }
   return <div className="section-switch">
     <button className="dial-toggle" aria-expanded={mobileOpen} aria-controls="section-dial" onClick={() => setMobileOpen(!mobileOpen)}>
       {String(active + 1).padStart(2,"0")} · {items[active]} <span aria-hidden="true">≡</span>
     </button>
     <nav id="section-dial" ref={rail} aria-label={lang === "zh" ? "章节筛选" : "Section filter"}
-      className={'section-dial' + (expanded || point !== null || mobileOpen ? ' expanded' : '') + (mobileOpen ? ' mobile-open' : '')}
-      onPointerEnter={() => setExpanded(true)} onPointerLeave={() => { if (held.current === null) { setExpanded(false); setPoint(null); } }}
-      onFocus={() => setExpanded(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setExpanded(false); }}
+      className={'section-dial' + (expanded || mobileOpen ? ' expanded' : '') + (mobileOpen ? ' mobile-open' : '')}
+      onPointerEnter={e => {
+        setPoint(indexAt(e.clientY));
+        setExpanded(true);
+      }}
+      onPointerLeave={() => {
+        if (held.current === null) { setExpanded(false); setPoint(null); }
+      }}
+      onFocus={e => {
+        const idx = Number((e.target as HTMLElement).dataset.stop);
+        if (Number.isInteger(idx)) setPoint(idx);
+        setExpanded(true);
+      }}
+      onBlur={e => {
+        if (!e.currentTarget.contains(e.relatedTarget)) { setExpanded(false); setPoint(null); }
+      }}
       onPointerDown={e => {
         if (e.button !== 0 || !e.isPrimary) return;
         held.current = e.pointerId;
         e.currentTarget.setPointerCapture(e.pointerId);
         setPoint(indexAt(e.clientY));
       }}
-      onPointerMove={e => { if (held.current === e.pointerId) { setPoint(indexAt(e.clientY)); } }}
-      onLostPointerCapture={() => { held.current = null; setPoint(null); }}
-      onPointerUp={e => { if (held.current === e.pointerId) { held.current = null; pick(indexAt(e.clientY)); } }}
+      onPointerMove={e => {
+        if (e.isPrimary && (held.current === e.pointerId || e.pointerType === "mouse")) {
+          setPoint(indexAt(e.clientY));
+          setExpanded(true);
+        }
+      }}
+      onLostPointerCapture={() => {
+        held.current = null;
+        if (!rail.current?.matches(":hover")) { setPoint(null); setExpanded(false); }
+      }}
+      onPointerUp={e => {
+        if (held.current !== e.pointerId) return;
+        held.current = null;
+        pick(indexAt(e.clientY));
+      }}
       onKeyDown={e => {
-        if (e.key === "Escape") { setMobileOpen(false); setExpanded(false); return; }
+        if (e.key === "Escape") { setMobileOpen(false); setExpanded(false); setPoint(null); return; }
         const idx = Number((e.target as HTMLElement).dataset.stop);
         if (!Number.isInteger(idx)) return;
         const keys: Record<string, number> = {ArrowDown: Math.min(7,idx+1), ArrowUp: Math.max(0,idx-1), Home:0, End:7};
@@ -83,12 +99,18 @@ export default function SectionDial({ active, select }: { active: number; select
         rail.current?.querySelector<HTMLButtonElement>('[data-stop="'+next+'"]')?.focus();
         select(next);
       }}>
-      <DialScale index={point ?? active} />
-      {items.map((name,i) => <button key={i} type="button" data-stop={i} aria-current={active === i ? "location" : undefined}
-        style={{ "--arc": `${stops[i].offset.toFixed(2)}px` } as CSSProperties}
-        className={point === i ? "scrubbed" : ""} onClick={e => { if (e.detail === 0) pick(i); }}>
-        <i aria-hidden="true"/><span>{String(i+1).padStart(2,"0")}　{name}</span>
-      </button>)}
+      {items.map((name, i) => (
+        <button key={i} type="button" data-stop={i} aria-current={active === i ? "location" : undefined}
+          data-lens={i === focus ? "center" : i >= first && i < first + 3 ? "near" : undefined}
+          style={arcStyle(i, focus)} onClick={e => { if (e.detail === 0) pick(i); }}>
+          <i aria-hidden="true" className="dial-major" />
+          {i < items.length - 1 && [1, 2, 3].map(n => (
+            <i key={n} aria-hidden="true" className="dial-minor"
+              style={{ ...arcStyle(i + n / 4, focus), top: row / 2 + n * row / 4 }} />
+          ))}
+          <span>{String(i+1).padStart(2,"0")}　{name}</span>
+        </button>
+      ))}
     </nav>
   </div>;
 }

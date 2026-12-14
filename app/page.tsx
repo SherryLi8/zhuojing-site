@@ -299,6 +299,7 @@ function PhotoTrail({ images }: { images: string[] }) {
   useEffect(() => {
     const host = layer.current!;
     const copy = host.parentElement!.querySelector<HTMLElement>("[data-copy]")!;
+    const dial = document.querySelector<HTMLElement>(".section-switch");
     const enabled = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     let next = Math.floor(Math.random() * images.length);
     let x = -1000, y = -1000, last = -Infinity;
@@ -320,19 +321,21 @@ function PhotoTrail({ images }: { images: string[] }) {
       const box = host.getBoundingClientRect();
       const cx = e.clientX, cy = e.clientY;
       if (Math.abs(box.top) > 2 || Math.hypot(cx - x, cy - y) < 104) return;
-      // Leave a margin between the 190px photo and the text.
-      const safe = 124;
-      const text = copy.getBoundingClientRect();
-      if (cx > text.left - safe && cx < text.right + safe &&
-          cy > text.top - safe && cy < text.bottom + safe) return;
-      if (cy < TOP_BAR_HEIGHT + 25 || cx < 95) return;
+      // Test the complete photo footprint even when the dial is collapsed.
+      const half = 95;
+      const padding = half + 29;
+      const overlaps = (r: DOMRect) =>
+        cx + padding > r.left && cx - padding < r.right &&
+        cy + padding > r.top && cy - padding < r.bottom;
+      if (cx < half || cy < TOP_BAR_HEIGHT + half + 12 ||
+          overlaps(copy.getBoundingClientRect()) || (dial && overlaps(dial.getBoundingClientRect()))) return;
       x = cx;
       y = cy;
       last = e.timeStamp;
       const photo = new Image();
       photo.alt = "";
-      photo.style.left = (cx - box.left - 95) + "px";
-      photo.style.top = (cy - box.top - 95) + "px";
+      photo.style.left = (cx - box.left - half) + "px";
+      photo.style.top = (cy - box.top - half) + "px";
       photo.onload = () => photo.classList.add("ready");
       photo.onerror = () => photo.remove();
       photo.onanimationend = () => photo.remove();
@@ -343,6 +346,7 @@ function PhotoTrail({ images }: { images: string[] }) {
       warm(1);
     }
     const observer = new ResizeObserver(clear);
+    if (dial) observer.observe(dial);
     observer.observe(copy);
     observer.observe(host);
     const section = host.parentElement!;

@@ -1,59 +1,89 @@
 .section-switch {position:fixed;left:20px;top:50%;transform:translateY(-50%);z-index:150;font-family:var(--font-geist),sans-serif}
 .section-dial {display:grid;touch-action:none;user-select:none;isolation:isolate;width:42px;grid-template-columns:minmax(0,1fr)}
-.section-dial.expanded,.section-dial:has(:focus-visible) {width:max-content}
 .section-dial button,.dial-toggle {border:0;background:none;color:var(--dim);font:inherit}
 .section-dial button {display:flex;align-items:center;gap:9px;min-width:0;min-height:32px;padding:0 5px;text-align:left}
-.section-dial button i {width:5px;height:1px;background:currentColor;opacity:.36;transition:width .17s,opacity .17s;flex:none}
-.section-dial button span {font-size:.75rem;letter-spacing:.09em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .17s}
-.section-dial.expanded button span,.section-dial:has(:focus-visible) button span {opacity:.7}
-.section-dial.expanded,.section-dial:has(:focus-visible) {background:var(--bg);padding-right:10px}
-.section-dial button[aria-current] i,.section-dial button.scrubbed i,.section-dial button:hover i {width:19px;opacity:1}
-.section-dial button[aria-current] span,.section-dial button.scrubbed span,.section-dial button:hover span {opacity:1}
-.dial-toggle, .dial-scale {display:none}
+.section-dial button span {font-size:.75rem;letter-spacing:.09em;white-space:nowrap}
+.dial-toggle,.dial-minor {display:none}
+
 @media (min-width:768px) {
-  .section-dial { position: relative; }
-  .section-dial:is(.expanded,:has(:focus-visible)) {
-    width: 184px;
-    padding-right: 0;
-    background: transparent;
+  /* Reserve the full sweep for the photo trail, including while collapsed. */
+  .section-switch { width: 202px; pointer-events: none; }
+  .section-dial {
+    pointer-events: auto;
+    --spring: cubic-bezier(.2,1.24,.34,1);
   }
-  .section-dial button { height: 32px; }
-  .section-dial button span {
-    transition: transform .42s cubic-bezier(.22,1,.36,1), opacity .2s;
+  .section-dial.expanded { width: 100%; }
+  .section-dial button {
+    position: relative;
+    height: 32px;
+    padding-left: 35px;
+    --zoom: 1;
   }
-  .section-dial:is(.expanded,:has(:focus-visible)) button span {
-    transform: translateX(var(--arc));
-  }
-  .section-dial:is(.expanded,:has(:focus-visible)) button i {
-    width: 5px;
-    opacity: 0;
-  }
-  .dial-scale {
+  .section-dial button i {
     display: block;
     pointer-events: none;
     position: absolute;
-    inset: 0 auto auto 0;
-    overflow: visible;
-    color: var(--dim);
-    opacity: 0;
-    transform-origin: -95px 50%;
-    transform: translateX(-50px) rotate(-14deg);
-    transition: transform .4s cubic-bezier(.22,1,.36,1), opacity .15s;
+    left: 5px;
+    top: 50%;
+    width: 20px;
+    height: 1px;
+    background: currentColor;
+    transform-origin: right center;
+    transform: translateX(-13px) rotate(0rad) scaleX(.35);
+    opacity: .45;
+    transition: transform .34s cubic-bezier(.3,.8,.3,1), opacity .22s;
   }
-  .section-dial:is(.expanded,:has(:focus-visible)) .dial-scale {
-    transform: translateX(0) rotate(0);
+  .section-dial button .dial-minor {
+    transform: translateX(-17px) rotate(0rad) scaleX(.15);
+    opacity: .14;
+  }
+  .section-dial button span {
+    pointer-events: none;
+    transform-origin: left center;
+    transform: translateX(-13px);
+    opacity: 0;
+    transition: transform .34s cubic-bezier(.3,.8,.3,1), opacity .16s;
+  }
+  .section-dial:not(.expanded) button[aria-current] .dial-major {
+    transform: translateX(0) rotate(0rad) scaleX(1);
     opacity: 1;
   }
-  .dial-hand { transition: transform .32s cubic-bezier(.22,1,.36,1); stroke-width: 1.25; }
+  .section-dial:not(.expanded) button[aria-current] span { transform: translateX(0); opacity: 1; }
+  .section-dial:not(.expanded) button[aria-current] span { pointer-events: auto; }
+
+  .section-dial.expanded button[data-lens="near"] { --zoom: 1.12; }
+  .section-dial.expanded button[data-lens="center"] { --zoom: 1.32; }
+  .section-dial.expanded button i, .section-dial.expanded button span {
+    transition: transform .43s var(--spring) var(--lag), opacity .2s ease var(--lag);
+  }
+  .section-dial.expanded button i {
+    --length: .45;
+    transform: translate(var(--arc), var(--spread)) rotate(var(--tilt)) scaleX(var(--length));
+    opacity: .58;
+  }
+  .section-dial.expanded button .dial-minor { --length: .16; opacity: .24; }
+  .section-dial.expanded button[data-lens="near"] .dial-major { --length: .66; opacity: .75; }
+  .section-dial.expanded button[data-lens="center"] .dial-major { --length: .88; opacity: .92; }
+  .section-dial.expanded button[aria-current] .dial-major { --length: 1.15; opacity: 1; }
+  .section-dial.expanded button span {
+    transform: translate(var(--arc), var(--spread)) scale(var(--zoom));
+    opacity: .58;
+  }
+  .section-dial.expanded button[data-lens="near"] span { opacity: .78; }
+  .section-dial.expanded button:is([aria-current],[data-lens="center"]) span { opacity: 1; }
 }
-@media (min-width:768px) and (max-width:1080px) {
+@media (min-width:768px) and (max-width:1160px) {
   .section-switch { left: 8px; }
-  .section-dial:is(.expanded,:has(:focus-visible)) { background: var(--bg); }
+  .section-dial.expanded { background: var(--bg); }
 }
 @media (max-width:767px){
  .section-switch {top:auto;left:12px;bottom:max(12px,env(safe-area-inset-bottom));transform:none}
  .dial-toggle {display:flex;align-items:center;gap:16px;min-height:44px;padding:0 13px;border:1px solid var(--line);background:var(--bg);border-radius:2px;font-size:.8rem}
  .section-dial {display:none}
+ .section-dial button i.dial-major {width:5px;height:1px;background:currentColor;opacity:.36;flex:none}
+ .section-dial button:is([aria-current],[data-lens="center"]) i.dial-major {width:19px;opacity:1}
+ .section-dial button span {opacity:.7}
+ .section-dial button:is([aria-current],[data-lens="center"]) span {opacity:1}
  .section-dial.mobile-open {display:grid;position:absolute;bottom:100%;margin-bottom:5px;width:max-content;padding:4px 10px;background:var(--bg);border:1px solid var(--line)}
  .section-dial button {min-height:clamp(26px,6svh,42px)}
 }
@@ -368,8 +398,9 @@ body:has(.atlas) { background: #090e1d; }
   .atlas-index button { font-size: .8rem; letter-spacing: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .section-dial button :is(i,span) { transition: none !important; }
   .atlas-entry, .atlas-pin[aria-pressed=true]::before { animation: none; }
-  .planet, .section-dial *, .section-dial button span, .section-dial button i, .atlas-pin::after, .fragment-form button { transition: none; }
+  .planet, .section-dial *, .atlas-pin::after, .fragment-form button { transition: none; }
 }
 
 @media (max-width: 767px) {
