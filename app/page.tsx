@@ -6,10 +6,7 @@ import Link from "next/link";
 import { DesignIntro, DesignRole } from "./components/DesignIntro";
 import SectionDial from "./components/SectionDial";
 import Fragments from "./components/Fragments";
-import {
-  motion, AnimatePresence,
-  useScroll,
-} from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useLang } from "./context/lang";
 import { TOP_BAR_HEIGHT } from "./components/TopBar";
 import { useIsMobile } from "./hooks/useIsMobile";
@@ -135,288 +132,102 @@ const awards = [
   { award: "Shortlist",            org: "TDC Young Ones",            year: "2023", project: "UToypia" },
 ];
 
-// Sub-sections: Work=5, Photos=5, Writing=1, Art=1 → total 12 × 100vh
-const SUBS_CONFIG = [
-  { key: "Work",    slots: 5 },
-  { key: "Photos",  slots: 5 },
-  { key: "Writing", slots: 1 },
-  { key: "Art",     slots: 2 },
-];
-const TOTAL_SLOTS = SUBS_CONFIG.reduce((a, c) => a + c.slots, 0); // 13
+// Each page owns its caption, image and native scroll position.
+function PortfolioSlide({ section, index, total, title, detail, category, href, action, src }: {
+  section: 2 | 3 | 5;
+  index: number;
+  total: number;
+  title: string;
+  detail: string;
+  category?: string;
+  href: string;
+  action: string;
+  src: string;
+}) {
+  const project = section === 2;
+  const number = (n: number) => String(n).padStart(2, "0");
+  const sizes = project ? "(max-width: 767px) 88vw, 52vw" : "(max-width: 767px) 88vw, 46vw";
+  return (
+    <section data-sec={section} className="work-slide">
+      <div className="slide-copy">
+        <div className="slide-count">{number(index + 1)} / {number(total)}{category && <span>{category}</span>}</div>
+        <h2>{title}</h2>
+        <p>{detail}</p>
+        <Link className="work-cta" href={href} aria-label={action + " · " + title}>{action}</Link>
+      </div>
+      <Link className="slide-image" href={href} tabIndex={-1} aria-hidden="true">
+        <img {...imageProps(src, sizes)} alt={title} />
+      </Link>
+    </section>
+  );
+}
 
-// ─── Big sticky content block ─────────────────────────────────────────────────
-// fromanother: one huge sticky container, left = sub-nav, right = content
-// background barely moves, ONLY text/content cross-fades
 function ContentBlock() {
-  const ref = useRef<HTMLDivElement>(null);
   const { lang } = useLang();
-  const isMobile = useIsMobile();
-  const [nearby, setNearby] = useState(false);
-  const [sub, setSub] = useState(0);
-  const [workIdx, setWorkIdx] = useState(0);
-  const [photoIdx, setPhotoIdx] = useState(0);
-  const [artIdx, setArtIdx] = useState(0);
+  const zh = lang === "zh";
   const [hovWrite, setHovWrite] = useState<number|null>(null);
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-
-  const handleScroll = useCallback((v: number) => {
-    const slot = Math.min(v * TOTAL_SLOTS, TOTAL_SLOTS - 0.001);
-    // Work = 0-4, Photos = 5-9, Writing = 10, Art = 11-12
-    if (slot < 5) {
-      setSub(0);
-      setWorkIdx(Math.min(Math.floor(slot), works.length - 1));
-    } else if (slot < 10) {
-      setSub(1);
-      setPhotoIdx(Math.min(Math.floor(slot - 5), photos.length - 1));
-    } else if (slot < 11) {
-      setSub(2);
-    } else {
-      setSub(3);
-      setArtIdx(Math.min(Math.floor(slot - 11), 1));
-    }
-  }, []);
-
-  useEffect(() => {
-    handleScroll(scrollYProgress.get());
-    return scrollYProgress.on("change", handleScroll);
-  }, [scrollYProgress, handleScroll]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setNearby(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: "75% 0px" });
-    observer.observe(ref.current!);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const next = sub === 0 ? works[workIdx + 1] ?? photos[0]
-      : sub === 1 ? photos[photoIdx + 1]
-      : sub === 2 ? artPieces[0] : artPieces[artIdx + 1];
-    if (!next || !ref.current || !nearby) return;
-    const block = ref.current.getBoundingClientRect();
-    if (block.top > window.innerHeight || block.bottom < 0) return;
-    const timer = window.setTimeout(() => {
-      const image = new Image();
-      const props = imageProps(next.img, sub === 0 && workIdx + 1 < works.length ? "(max-width: 767px) 88vw, 52vw" : "(max-width: 767px) 88vw, 46vw");
-      image.fetchPriority = "low";
-      image.sizes = props.sizes;
-      image.srcset = props.srcSet;
-      image.src = props.src;
-    }, 180);
-    return () => window.clearTimeout(timer);
-  }, [nearby, sub, workIdx, photoIdx, artIdx]);
-
-  const contentStyle: React.CSSProperties = {
-    position: "absolute", inset: 0,
-    display: "flex", alignItems: "center",
-    padding: isMobile ? "0 6vw" : "0 8vw 0 18vw",
-  };
-
   return (
-    <div id="work-sequence" ref={ref} style={{ height: `${TOTAL_SLOTS * 100}vh`, position: "relative" }}>
-      <div style={{ position: "sticky", top: 0, height: "100vh", overflow: "hidden", background: "var(--bg)" }}>
-
-        {/* Content — cross-fades between sub-sections */}
-        <div style={{ position: "absolute", inset: 0, zIndex: 1 }}>
-
-          {/* ── Work ── photos-style: text left, large image right ── */}
-          <AnimatePresence mode="wait">
-            {nearby && sub === 0 && (
-              <motion.div className="work-slide" key={`work-${workIdx}`}
-                style={{ ...contentStyle, justifyContent: "space-between", alignItems: "center", gap: "4vw" }}
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                transition={{ duration: 0.34, ease: [0.25, 0, 0, 1] }}
-              >
-                {/* Left: metadata */}
-                <div style={{ flexShrink: 0, maxWidth: 280 }}>
-                  <div style={{ fontSize: 10, letterSpacing: "0.28em", color: "var(--faint)", fontFamily: "var(--font-geist),sans-serif", marginBottom: 24 }}>
-                    {String(workIdx + 1).padStart(2, "0")} / {String(works.length).padStart(2, "0")} &nbsp; {lang === "zh" ? works[workIdx].categoryZh : works[workIdx].category}
-                  </div>
-                  <div style={{ fontFamily: "var(--font-newsreader),serif", fontWeight: 200, fontSize: "clamp(34px,3.8vw,58px)", color: "var(--dark)", lineHeight: 1.05, marginBottom: 6 }}>
-                    {lang === "en" && "titleEn" in works[workIdx]
-                      ? (works[workIdx] as typeof works[0] & { titleEn: string }).titleEn
-                      : works[workIdx].title}
-                  </div>
-                  <div style={{ fontFamily: "var(--font-newsreader),serif", fontWeight: 200, fontSize: "clamp(15px,1.1vw,17px)", color: "var(--dim)", lineHeight: 1.7, marginBottom: 28 }}>
-                    {lang === "zh" ? works[workIdx].noteZh : works[workIdx].note}
-                  </div>
-                  <Link className="work-cta" href={`/design?project=${"slug" in works[workIdx] ? (works[workIdx] as typeof works[0] & { slug: string }).slug : works[workIdx].title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "")}`} style={{ fontSize: 12, letterSpacing: "0.2em", color: "var(--dim)", fontFamily: "var(--font-geist),sans-serif" }}>
-                    {lang === "zh" ? "查看项目" : "View project"}
-                  </Link>
-                </div>
-
-                {/* Right: hero image — natural proportions, no crop */}
-                <motion.div
-                  key={`wimg-${workIdx}`}
-                  initial={{ opacity: 0, clipPath: "inset(6% 0 6% 0)" }}
-                  animate={{ opacity: 1, clipPath: "inset(0% 0 0% 0)" }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.54, ease: [0.16, 1, 0.3, 1] }}
-                  style={{ flexShrink: 0 }}
-                >
-                  {works[workIdx].img ? (
-                    <img {...imageProps(works[workIdx].img, "(max-width: 767px) 88vw, 52vw", true)} alt={works[workIdx].title}
-                      style={{
-                        maxHeight: "calc(100vh - 100px)",
-                        maxWidth: "52vw",
-                        width: "auto",
-                        height: "auto",
-                        display: "block",
-                      }} />
-                  ) : (
-                    <div style={{ width: "40vw", height: "60vh", background: "var(--placeholder)" }} />
-                  )}
-                </motion.div>
-              </motion.div>
-            )}
-
-            {/* ── Photos ── */}
-            {sub === 1 && (
-              <AnimatePresence mode="wait">
-                <motion.div className="work-slide" key={`photo-${photoIdx}`}
-                  style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", padding: isMobile ? "0 6vw" : "0 8vw 0 18vw" }}
-                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                  transition={{ duration: 0.5, ease: [0.25, 0, 0, 1] }}
-                >
-                  {/* Left: metadata */}
-                  <div style={{ flexShrink: 0, width: 148, marginRight: "5vw" }}>
-                    <div style={{
-                      fontSize: 10, letterSpacing: "0.28em", color: "var(--faint)",
-                      fontFamily: "var(--font-geist),sans-serif", marginBottom: 28,
-                    }}>
-                      {String(photoIdx + 1).padStart(2, "0")} / {String(photos.length).padStart(2, "0")}
-                    </div>
-                    <div style={{
-                      fontFamily: "var(--font-newsreader),serif", fontWeight: 200,
-                      fontSize: "clamp(22px,2vw,30px)", color: "var(--dark)",
-                      lineHeight: 1.1, marginBottom: 12,
-                    }}>{lang === "zh" ? photos[photoIdx].titleZh : photos[photoIdx].title}</div>
-                    <div style={{
-                      fontSize: 10, letterSpacing: "0.24em", color: "var(--faint)",
-                      fontFamily: "var(--font-geist),sans-serif", marginBottom: 36,
-                    }}>{lang === "zh" ? photos[photoIdx].seriesZh : photos[photoIdx].series.toUpperCase()}</div>
-                    <Link className="work-cta" href={`/photos?series=${photos[photoIdx].id}`} style={{
-                      fontSize: 11, letterSpacing: "0.2em", color: "var(--dim)",
-                      fontFamily: "var(--font-geist),sans-serif",
-                    }}>{lang === "zh" ? "查看全部" : "View all"}</Link>
-                  </div>
-                  {/* Right: image — natural proportions, no crop */}
-                  <motion.div
-                    key={`img-${photoIdx}`}
-                    initial={{ clipPath: "inset(6% 0 6% 0)" }}
-                    animate={{ clipPath: "inset(0% 0 0% 0)" }}
-                    transition={{ duration: 0.54, ease: [0.16, 1, 0.3, 1] }}
-                    style={{ flexShrink: 0, maxHeight: "72vh", display: "flex", alignItems: "center" }}
-                  >
-                    {photos[photoIdx].img ? (
-                      <img
-                        {...imageProps(photos[photoIdx].img, "(max-width: 767px) 88vw, 46vw", true)}
-                        alt={photos[photoIdx].title}
-                        style={{ maxHeight: "72vh", maxWidth: "46vw", width: "auto", height: "auto", display: "block" }}
-                      />
-                    ) : (
-                      <div style={{ height: "60vh", width: "32vw", background: "var(--placeholder)" }} />
-                    )}
-                  </motion.div>
-                </motion.div>
-              </AnimatePresence>
-            )}
-
-            {/* ── Writing ── */}
-            {sub === 2 && (
-              <motion.div key="writing" style={contentStyle}
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                transition={{ duration: 0.34, ease: [0.25, 0, 0, 1] }}
-              >
-                <div style={{ width: "100%" }}>
-                  {writings.map((w, i) => (
-                    <motion.a key={i}
-                      href={w.pub ? w.href : undefined}
-                      target={w.pub && w.href.startsWith("http") ? "_blank" : undefined}
-                      rel={w.pub && w.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                      onMouseEnter={() => setHovWrite(i)}
-                      onMouseLeave={() => setHovWrite(null)}
-                      animate={{ opacity: hovWrite !== null && hovWrite !== i ? 0.1 : w.pub ? 1 : 0.3 }}
-                      transition={{ duration: 0.2 }}
-                      style={{
-                        display: "grid", gridTemplateColumns: "1fr 88px",
-                        alignItems: "baseline", padding: "26px 0",
-                        borderTop: i === 0 ? "none" : "1px solid var(--line)",
-                        cursor: w.pub ? "pointer" : "default",
-                        textDecoration: "none",
-                      }}
-                    >
-                      <span style={{
-                        fontFamily: "var(--font-newsreader),serif", fontWeight: 200,
-                        fontSize: "clamp(20px,1.7vw,26px)", color: "var(--dark)", lineHeight: 1.3,
-                      }}>
-                        {(() => {
-                          const t = lang === "zh" ? w.titleZh : w.title;
-                          const parts = t.split(": ");
-                          return parts.length > 1
-                            ? <>{parts[0]}:<br/>{parts.slice(1).join(": ")}</>
-                            : <>{t}</>;
-                        })()}
-                        {w.pub && <span style={{ fontSize: 13, marginLeft: 8, color: "var(--faint)", fontStyle: "normal" }}>↗</span>}
-                      </span>
-                      <span style={{ fontSize: 10, letterSpacing: "0.18em", color: "var(--faint)", fontFamily: "var(--font-geist),sans-serif", textTransform: "uppercase" }}>{lang === "zh" ? w.tagZh : w.tag}</span>
-                    </motion.a>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-
-            {/* ── Art ── same pattern as Photos: 01/02 paging ── */}
-            {sub === 3 && (
-              <AnimatePresence mode="wait">
-                <motion.div className="work-slide" key={`art-${artIdx}`}
-                  style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", padding: isMobile ? "0 6vw" : "0 8vw 0 18vw" }}
-                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                  transition={{ duration: 0.5, ease: [0.25, 0, 0, 1] }}
-                >
-                  {/* Left: metadata */}
-                  <div style={{ flexShrink: 0, width: 148, marginRight: "5vw" }}>
-                    <div style={{ fontSize: 10, letterSpacing: "0.28em", color: "var(--faint)", fontFamily: "var(--font-geist),sans-serif", marginBottom: 28 }}>
-                      {String(artIdx + 1).padStart(2, "0")} / {String(artPieces.length).padStart(2, "0")}
-                    </div>
-                    <div style={{ fontFamily: "var(--font-newsreader),serif", fontWeight: 200, fontSize: "clamp(22px,2vw,30px)", color: "var(--dark)", lineHeight: 1.1, marginBottom: 12 }}>
-                      {lang === "zh" ? artPieces[artIdx].title : artPieces[artIdx].titleEn}
-                    </div>
-                    <div style={{ fontSize: 10, letterSpacing: "0.24em", color: "var(--faint)", fontFamily: "var(--font-geist),sans-serif", marginBottom: 36 }}>
-                      {lang === "zh" ? artPieces[artIdx].mediumZh.toUpperCase() : artPieces[artIdx].medium.toUpperCase()} · {artPieces[artIdx].year}
-                    </div>
-                    <Link className="work-cta" href="/art" style={{ fontSize: 11, letterSpacing: "0.2em", color: "var(--dim)", fontFamily: "var(--font-geist),sans-serif" }}>
-                      {lang === "zh" ? "查看全部" : "View all"}
-                    </Link>
-                  </div>
-                  {/* Right: image */}
-                  <motion.div
-                    key={`aimg-${artIdx}`}
-                    initial={{ clipPath: "inset(6% 0 6% 0)" }}
-                    animate={{ clipPath: "inset(0% 0 0% 0)" }}
-                    transition={{ duration: 0.54, ease: [0.16, 1, 0.3, 1] }}
-                    style={{ flexShrink: 0, maxHeight: "72vh", display: "flex", alignItems: "center" }}
-                  >
-                    <img
-                      {...imageProps(artPieces[artIdx].img, "(max-width: 767px) 88vw, 46vw", true)}
-                      alt={artPieces[artIdx].title}
-                      style={{ maxHeight: "72vh", maxWidth: "46vw", width: "auto", height: "auto", display: "block" }}
-                    />
-                  </motion.div>
-                </motion.div>
-              </AnimatePresence>
-            )}
-
-          </AnimatePresence>
+    <>
+      {works.map((work, i) => (
+        <PortfolioSlide key={work.img} section={2} index={i} total={works.length}
+          title={zh ? work.title : work.titleEn ?? work.title}
+          category={zh ? work.categoryZh : work.category}
+          detail={zh ? work.noteZh : work.note}
+          href={"/design?project=" + (work.slug ?? work.title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""))}
+          action={zh ? "查看项目" : "View project"} src={work.img} />
+      ))}
+      {photos.map((photo, i) => (
+        <PortfolioSlide key={photo.id} section={3} index={i} total={photos.length}
+          title={zh ? photo.titleZh : photo.title}
+          detail={zh ? photo.seriesZh : photo.series}
+          href={"/photos?series=" + photo.id}
+          action={zh ? "查看系列" : "View series"} src={photo.img} />
+      ))}
+      <section data-sec="4" className="writing-slide">
+        <div>
+          {writings.map((w, i) => (
+            <motion.a key={i}
+              href={w.pub ? w.href : undefined}
+              target={w.pub && w.href.startsWith("http") ? "_blank" : undefined}
+              rel={w.pub && w.href.startsWith("http") ? "noopener noreferrer" : undefined}
+              onMouseEnter={() => setHovWrite(i)}
+              onMouseLeave={() => setHovWrite(null)}
+              animate={{ opacity: hovWrite !== null && hovWrite !== i ? 0.1 : w.pub ? 1 : 0.3 }}
+              transition={{ duration: 0.2 }}
+              style={{
+                display: "grid", gridTemplateColumns: "1fr 88px",
+                alignItems: "baseline", padding: "26px 0",
+                borderTop: i === 0 ? "none" : "1px solid var(--line)",
+                cursor: w.pub ? "pointer" : "default",
+                textDecoration: "none",
+              }}
+            >
+              <span style={{
+                fontFamily: "var(--font-newsreader),serif", fontWeight: 200,
+                fontSize: "clamp(20px,1.7vw,26px)", color: "var(--dark)", lineHeight: 1.3,
+              }}>
+                {(() => {
+                  const t = lang === "zh" ? w.titleZh : w.title;
+                  const parts = t.split(": ");
+                  return parts.length > 1
+                    ? <>{parts[0]}:<br/>{parts.slice(1).join(": ")}</>
+                    : <>{t}</>;
+                })()}
+                {w.pub && <span style={{ fontSize: 13, marginLeft: 8, color: "var(--faint)", fontStyle: "normal" }}>↗</span>}
+              </span>
+              <span style={{ fontSize: 10, letterSpacing: "0.18em", color: "var(--faint)", fontFamily: "var(--font-geist),sans-serif", textTransform: "uppercase" }}>{lang === "zh" ? w.tagZh : w.tag}</span>
+            </motion.a>
+          ))}
         </div>
-
-      </div>
-    </div>
+      </section>
+      {artPieces.map((piece, i) => (
+        <PortfolioSlide key={piece.img} section={5} index={i} total={artPieces.length}
+          title={zh ? piece.title : piece.titleEn}
+          detail={(zh ? piece.mediumZh : piece.medium) + " · " + piece.year}
+          href="/art" action={zh ? "全部作品" : "All artwork"} src={piece.img} />
+      ))}
+    </>
   );
 }
 
@@ -426,7 +237,7 @@ const indexLinks = [
   { label: "Photos",  labelZh: "摄影",  desc: "observation · travel",                      descZh: "观察 · 旅行",                               href: "/photos" },
   { label: "Art",     labelZh: "艺术",  desc: "ceramic · sculpture · painting · drawing · riso", descZh: "陶艺 · 雕塑 · 绘画 · 素描 · Riso",    href: "/art"    },
   { label: "Writing", labelZh: "文字",  desc: "essays · research",                         descZh: "随笔 · 研究",                               href: "/words"  },
-  { label: "About",   labelZh: "关于",  desc: "Everything about me",                       descZh: "关于我的一切",                               href: "/about"  },
+  { label: "About",   labelZh: "关于",  desc: "Bio · Experience · Education",              descZh: "简介 · 工作经历 · 教育背景",                               href: "/about"  },
 ];
 
 function FinalNav() {
@@ -548,35 +359,79 @@ export default function Home() {
   }, [activeNav, isMobile]);
 
   const selectSection = useCallback((index: number) => {
-    const el = document.querySelector<HTMLElement>(`[data-sec="${index}"]`);
-    if (el) { el.scrollIntoView({ behavior: "instant" }); return; }
-    const block = document.getElementById("work-sequence");
-    if (!block) return;
-    const start = SUBS_CONFIG.slice(0, index - 2).reduce((sum, sub) => sum + sub.slots, 0);
-    const distance = block.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: window.scrollY + block.getBoundingClientRect().top + (start + 0.05) / TOTAL_SLOTS * distance, behavior: "instant" });
+    // The first page of each series doubles as its dial target.
+    document.querySelector<HTMLElement>(`.portfolio-home > [data-sec="${index}"]`)
+      ?.scrollIntoView({ block: "start", behavior: "instant" });
   }, []);
 
   useEffect(() => {
-    const block = document.getElementById("work-sequence")!;
-    const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-sec]"));
+    const pages = document.querySelectorAll<HTMLElement>(".portfolio-home > [data-sec]");
+    // A trackpad flick can emit a long tail of wheel events. Consume that
+    // tail without moving the next page. Keep touch and keyboard scrolling native.
+    let lastTime = -Infinity;
+    let direction = 0;
+    let distance = 0;
+    let turned = false;
+    let current = 0;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function wheel(event: WheelEvent) {
+      if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey ||
+          event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      if (event.target instanceof Element && event.target.closest(".section-switch, input, textarea, select, [contenteditable]")) return;
+
+      const now = event.timeStamp;
+      const step = Math.sign(event.deltaY);
+      if (now - lastTime > 170 || step !== direction) {
+        direction = step;
+        distance = 0;
+        turned = false;
+      }
+      lastTime = now;
+      if (turned) {
+        event.preventDefault();
+        return;
+      }
+
+      const rect = pages[current].getBoundingClientRect();
+      // Let a tall page scroll to its edge before leaving it.
+      if (rect.height > window.innerHeight + 1 &&
+          (step > 0 ? rect.bottom > window.innerHeight + 1 : rect.top < -1)) return;
+      const target = pages[current + step];
+      if (!target) return;
+      event.preventDefault();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+      distance += Math.abs(event.deltaY) * unit;
+      if (distance < 36) return;
+      turned = true;
+      target.scrollIntoView({
+        behavior: reduced.matches ? "instant" : "smooth",
+        block: step > 0 ? "start" : "end",
+      });
+    }
     function update() {
-      const rect = block.getBoundingClientRect();
       const mid = window.innerHeight / 2;
-      if (rect.top <= mid && rect.bottom > mid) {
-        const slot = Math.max(0, -rect.top) / Math.max(1, rect.height - window.innerHeight) * TOTAL_SLOTS;
-        let end = 0;
-        const match = SUBS_CONFIG.findIndex(group => { end += group.slots; return slot < end; });
-        setActiveNav(match === -1 ? 5 : match + 2);
-      } else {
-        const current = sections.filter(section => section.getBoundingClientRect().top <= mid).pop();
-        setActiveNav(Number(current?.dataset.sec || 0));
+      for (let i = 0; i < pages.length; i++) {
+        const page = pages[i];
+        const rect = page.getBoundingClientRect();
+        if (rect.top <= mid && rect.bottom > mid) {
+          current = i;
+          setActiveNav(Number(page.dataset.sec));
+          break;
+        }
       }
     }
     update();
+    const observer = new ResizeObserver(update);
+    pages.forEach(page => observer.observe(page));
+    window.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
-    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("wheel", wheel);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
   const ps: React.CSSProperties = {
@@ -614,7 +469,7 @@ export default function Home() {
 
         {/* 01 — POEM */}
         <section data-sec="0" style={{
-          height: "100vh", position: "relative",
+          height: "100svh", position: "relative",
           display: "flex", alignItems: "center", justifyContent: "center",
           background: "var(--bg)", overflow: "hidden",
           paddingTop: TOP_BAR_HEIGHT,
@@ -663,18 +518,18 @@ export default function Home() {
 
         {/* 02 — ABOUT */}
         <section data-sec="1" style={{
-          minHeight: "100vh", display: "flex", alignItems: "center",
+          minHeight: "100svh", display: "flex", alignItems: "center",
           padding: isMobile ? "72px 6vw" : "72px 10vw 72px 18vw", background: "var(--bg)",
         }}>
           <AboutBlock/>
         </section>
 
-        {/* 03–07 — BIG STICKY CONTENT BLOCK */}
+        {/* 03–06 — PORTFOLIO */}
         <ContentBlock/>
 
         {/* 07 — INDEX */}
         <section data-sec="6" style={{
-          minHeight: "100vh", background: "var(--bg)", position: "relative",
+          minHeight: "100svh", background: "var(--bg)", position: "relative",
           display: "flex", flexDirection: "column", justifyContent: "center",
           borderTop: "1px solid var(--line)",
         }}>
@@ -734,10 +589,7 @@ function AboutBlock() {
       <motion.div initial={{ opacity: 0 }} animate={vis ? { opacity: 1 } : {}}
         transition={{ duration: 0.5, delay: 0.8 }}
       >
-        <Link className="work-cta" href="/about" style={{
-          fontFamily: "var(--font-geist),sans-serif",
-          fontSize: 12, letterSpacing: "0.18em", color: "var(--dim)",
-        }}>{lang === "zh" ? "更多关于我" : "More about me"}</Link>
+        <Link className="work-cta" href="/about">{lang === "zh" ? "完整简介" : "Full bio"}</Link>
       </motion.div>
     </div>
   );

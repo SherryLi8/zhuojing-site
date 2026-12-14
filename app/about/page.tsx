@@ -122,7 +122,7 @@ function SLabel({ children }: { children: React.ReactNode }) {
 const data = {
   en: {
     name: "Zhuojing Li",
-    bio: "I was born in Guiyang and studied design in New York and Los Angeles. My research explores how cultural symbols change as designers simplify them.",
+    bio: "Born in Guiyang, Zhuojing studied design in New York and Los Angeles. Her research explores how cultural symbols change as designers simplify them.",
     workTitle: "WORK EXPERIENCE",
     projectsTitle: "PROJECTS",
     educationTitle: "EDUCATION",
@@ -133,7 +133,7 @@ const data = {
         org: "SlashVibe",
         role: "Head of Design",
         period: "Sep 2026 — present",
-        desc: "I’m part of the founding team at SlashVibe, where we build a desktop controller for AI agents. I work across brand and product design, from the device and app interfaces to the packaging, website and global Kickstarter campaign.",
+        desc: "Founding team member at SlashVibe, an AI hardware company. Leads brand and product design across device and app interfaces, packaging, the website and the global Kickstarter campaign.",
       },
       {
         org: "Beijing Shangchao Creative Souvenirs Development Co., Ltd.",
@@ -192,7 +192,7 @@ const data = {
   },
   zh: {
     name: "李卓璟",
-    bio: "我出生于贵阳，曾在纽约和洛杉矶学习设计，也一直在研究文化符号在简化过程中如何改变含义。",
+    bio: "生于贵阳，曾在纽约和洛杉矶学习设计，研究文化符号在简化过程中的意义变化。",
     workTitle: "工作经历",
     projectsTitle: "项目经历",
     educationTitle: "教育背景",
@@ -203,7 +203,7 @@ const data = {
         org: "SlashVibe",
         role: "设计负责人",
         period: "2026年9月 — 至今",
-        desc: "我是 SlashVibe 创始团队的一员。我们在做一款用来操作 AI 智能体的桌面控制器。我负责品牌和产品界面设计，也为包装、官网和 Kickstarter 海外众筹做视觉设计。",
+        desc: "SlashVibe 创始团队成员，负责品牌视觉、设备与应用界面、包装、官网及 Kickstarter 海外众筹设计。",
       },
       {
         org: "北京尚潮创意纪念品开发有限公司",

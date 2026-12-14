@@ -19,6 +19,6 @@ export function DesignIntro() {
   return lang === "zh" ? (
     <>常驻深圳，现任 {company} 设计负责人。专注于 AI 硬件的品牌视觉、包装与产品界面设计。</>
   ) : (
-    <>Based in Shenzhen, I’m Head of Design at {company}. My work spans brand identity, packaging and product interfaces for AI hardware.</>
+    <>Based in Shenzhen. Head of Design at {company}, focusing on brand identity, packaging and product interfaces for AI hardware.</>
   );
 }
