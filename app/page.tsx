@@ -662,8 +662,8 @@ export default function Home() {
 
         {/* 02 — ABOUT */}
         <section data-sec="1" style={{
-          height: "100vh", display: "flex", alignItems: "center",
-          padding: isMobile ? "0 6vw" : "0 10vw 0 18vw", background: "var(--bg)",
+          minHeight: "100vh", display: "flex", alignItems: "center",
+          padding: isMobile ? "72px 6vw" : "72px 10vw 72px 18vw", background: "var(--bg)",
         }}>
           <AboutBlock/>
         </section>
@@ -699,18 +699,18 @@ export default function Home() {
 const aboutContent = {
   en: {
     name: "Zhuojing Li",
+    role: "Head of Design at SlashVibe",
     lines: [
-      "I design identities, books and objects in Shenzhen.",
-      "In one book, a crane sheds a few lines with each page.",
-      "I’m interested in what disappears with them.",
+      "I’m a full-stack designer based in Shenzhen, focused on brand identity, packaging and product interfaces for AI hardware.",
+      "I led the design of our global Kickstarter campaign, which reached its funding goal on day one.",
     ],
   },
   zh: {
     name: "李卓璟",
+    role: "SlashVibe 设计负责人",
     lines: [
-      "我在深圳做品牌，也做书和器物。",
-      "在我做的一本书里，每翻一页，鹤就少几笔。",
-      "我在意的是，跟着笔画一起消失的东西。",
+      "我是一名常驻深圳的全栈设计师，专注于 AI 硬件的品牌视觉、包装与交互设计。",
+      "我主导了 SlashVibe 在 Kickstarter 上的海外众筹设计，项目上线首日就达成了筹款目标。",
     ],
   },
 };
@@ -722,7 +722,7 @@ function AboutBlock() {
 
   return (
     <div ref={ref} style={{ maxWidth: "min(100%, 29em)", fontSize: "clamp(18px,1.8vw,26px)", position: "relative", zIndex: 60 }}>
-      <div style={{ overflow: "hidden", marginBottom: 24 }}>
+      <div style={{ overflow: "hidden", marginBottom: 10 }}>
         <motion.div
           style={{ fontFamily: "var(--font-newsreader),serif", fontWeight: 200, fontSize: "clamp(42px,5vw,74px)", color: "var(--dark)", lineHeight: 1.05 }}
           initial={{ y: "105%" }} animate={vis ? { y: "0%" } : {}}
@@ -730,7 +730,16 @@ function AboutBlock() {
         >{c.name}</motion.div>
       </div>
 
-      <div style={{ marginBottom: 40 }}>
+      <motion.p
+        style={{
+          fontFamily: "var(--font-geist),sans-serif", fontSize: "clamp(15px,1.2vw,18px)",
+          color: "var(--dark)", lineHeight: 1.5, margin: "0 0 26px",
+        }}
+        initial={{ opacity: 0 }} animate={vis ? { opacity: 1 } : {}}
+        transition={{ duration: 0.5, delay: 0.12 }}
+      >{c.role}</motion.p>
+
+      <div style={{ display: "grid", gap: 12, marginBottom: 32 }}>
         {c.lines.map((line, i) => (
           <div key={i} style={{ overflow: "hidden" }}>
             <motion.p

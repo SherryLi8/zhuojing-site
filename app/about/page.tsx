@@ -121,8 +121,8 @@ function SLabel({ children }: { children: React.ReactNode }) {
 const data = {
   en: {
     name: "Zhuojing Li",
-    tagline: "BRAND IDENTITY · PACKAGING · UI/UX",
-    bio: "A multidisciplinary designer. Born in Guiyang, China, trained in New York and Los Angeles, now based in Shenzhen. I design visual identities, books, packaging and interfaces. My research looks at what happens to cultural symbols when designers simplify them.",
+    tagline: "Head of Design at SlashVibe",
+    bio: "I’m a full-stack designer based in Shenzhen. I design interfaces for AI hardware and help bring these products to international markets. I was born in Guiyang and studied design in New York and Los Angeles. My research explores how cultural symbols change as designers simplify them.",
     workTitle: "WORK EXPERIENCE",
     projectsTitle: "PROJECTS",
     educationTitle: "EDUCATION",
@@ -131,9 +131,9 @@ const data = {
     work: [
       {
         org: "SlashVibe",
-        role: "Product Designer, Founding Team",
+        role: "Head of Design",
         period: "Sep 2026 — present",
-        desc: "Designer on the founding team of an AI hardware startup. Branding, UI/UX, and packaging across all touchpoints — a physical controller that brings AI agents onto the desk. Kickstarter launched Nov 2026, funded on day one, Project We Love.",
+        desc: "I joined SlashVibe’s founding team to design a desktop controller for AI agents. I lead design across the brand, device and app interfaces, packaging and website. I also led the creative work for our global Kickstarter campaign. It launched in November 2026, reached its funding goal on day one and earned a Project We Love badge.",
       },
       {
         org: "Beijing Shangchao Creative Souvenirs Development Co., Ltd.",
@@ -192,8 +192,8 @@ const data = {
   },
   zh: {
     name: "李卓璟",
-    tagline: "品牌设计 · 包装设计 · UI/UX",
-    bio: "跨媒介设计师。生于贵阳，求学于纽约与洛杉矶，现居深圳。我做品牌、书籍、包装和界面，也研究一个文化符号被简化后，还能留下多少原来的意思。",
+    tagline: "SlashVibe 设计负责人",
+    bio: "我是一名常驻深圳的全栈设计师，专注于 AI 硬件与品牌出海。我出生于贵阳，曾在纽约和洛杉矶学习设计，也一直在研究文化符号在简化过程中如何改变含义。",
     workTitle: "工作经历",
     projectsTitle: "项目经历",
     educationTitle: "教育背景",
@@ -202,9 +202,9 @@ const data = {
     work: [
       {
         org: "SlashVibe",
-        role: "产品设计师，初创团队",
+        role: "设计负责人",
         period: "2026年9月 — 至今",
-        desc: "AI 硬件初创团队的设计师，负责品牌、UI/UX、包装与众筹全链路。产品是一款把 AI agent 带回桌面的实体控制器，Kickstarter 2026 年 11 月上线，首日达标并获选 Project We Love。",
+        desc: "作为 SlashVibe 创始团队的一员，我负责这款 AI 智能体桌面控制器的品牌视觉、设备与应用界面、包装和官网设计。我也主导了 Kickstarter 海外众筹的创意与设计。项目于 2026 年 11 月上线，首日达成筹款目标，并获 Kickstarter「Project We Love」推荐。",
       },
       {
         org: "北京尚潮创意纪念品开发有限公司",
@@ -315,6 +315,10 @@ export default function About() {
           </div>
 
           <FadeUp delay={0.1}>
+            <p style={{
+              fontFamily: "var(--font-geist),sans-serif", fontSize: "clamp(15px,1.2vw,18px)",
+              color: "var(--dark)", lineHeight: 1.5, margin: "0 0 24px",
+            }}>{c.tagline}</p>
             <p style={{
               fontFamily: "var(--font-newsreader),serif", fontWeight: 200,
               fontSize: "clamp(18px,1.45vw,22px)", lineHeight: 1.8, color: "var(--dim)",
