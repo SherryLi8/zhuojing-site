@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
+import { localizedSeries } from "./lib/photo-series";
 import { imageProps, trailSrc } from "./lib/images";
 import { trails, portraits } from "./lib/home-images.json";
 import Link from "next/link";
@@ -102,15 +103,10 @@ const works = [
     lpImages: ["/Images/八月花神/主图.png"],
     slug: "august-offering",
   },
-];
-
-const P = "/Images/Photos";
-const photos = [
-  { id: "new-york",    title: "New York",    titleZh: "纽约",      series: "In Between",  seriesZh: "过渡",   year: "2022", img: `${P}/1. New York/Featured.jpg` },
-  { id: "guiyang",     title: "Guiyang",     titleZh: "贵阳",      series: "Home Ground", seriesZh: "故土",   year: "2022", img: `${P}/2.Guiyang/LP.jpg` },
-  { id: "los-angeles", title: "Los Angeles", titleZh: "洛杉矶",    series: "Silver",      seriesZh: "银盐",   year: "2023", img: `${P}/Los Angeles/LP主图.jpg` },
-  { id: "usc",         title: "USC",         titleZh: "南加大",    series: "Residency",   seriesZh: "驻留",   year: "2024", img: `${P}/USC/LP主图.JPG` },
-  { id: "yosemite",    title: "Yosemite",    titleZh: "优胜美地",  series: "Exposure",    seriesZh: "曝光",   year: "2023", img: `${P}/Yosemite/000236660001_副本.jpg` },
+  {
+    title: "One Second", category: "Packaging", categoryZh: "包装设计", year: "2023",
+    img: "/Images/One%20Second/主图.jpg",
+  },
 ];
 
 const artPieces = [
@@ -141,7 +137,7 @@ function Overview({ section, title, action, href, items }: {
   href: string;
   items: Preview[];
 }) {
-  const sizes = "(max-width: 767px) 43vw, " + (section === 2 ? "25vw" : section === 3 ? "15vw" : "37vw");
+  const sizes = "(max-width: 767px) 43vw, " + (section === 2 ? "25vw" : section === 3 ? "(max-width: 1050px) 25vw, 12vw" : "37vw");
   return (
     <section className="overview" data-sec={section} aria-label={title}>
       <div className="overview-grid">
@@ -183,9 +179,9 @@ function ContentBlock() {
       />
       <Overview section={3} title={zh ? "摄影" : "Photography"}
         href="/photos" action={zh ? "全部系列" : "All series"}
-        items={photos.map(photo => ({
-          title: zh ? photo.titleZh : photo.title,
-          detail: zh ? photo.seriesZh : photo.series,
+        items={localizedSeries(lang).map(photo => ({
+          title: photo.title,
+          detail: `${photo.location} · ${photo.year}`,
           src: photo.img,
           href: "/photos?series=" + photo.id,
         }))}
@@ -466,7 +462,7 @@ export default function Home() {
   return (
     <>
       <SectionDial active={activeNav} select={selectSection}/>
-      <div className="portfolio-home">
+      <div className="portfolio-home" lang={lang}>
 
         {/* 01 — POEM */}
         <section data-sec="0" style={{
@@ -560,10 +556,10 @@ function AboutBlock() {
   const name = lang === "zh" ? "李卓璟" : "Zhuojing Li";
 
   return (
-    <div data-copy ref={ref} style={{ maxWidth: "min(100%, 29em)", fontSize: "clamp(18px,1.8vw,26px)", position: "relative", zIndex: 60 }}>
-      <div style={{ overflow: "hidden", marginBottom: 10 }}>
+    <div className="home-bio" data-copy ref={ref} style={{ maxWidth: "min(100%, 30em)", fontSize: "clamp(18px,1.8vw,26px)", position: "relative", zIndex: 60 }}>
+      <div className="bio-name">
         <motion.div
-          style={{ fontFamily: "var(--font-newsreader),serif", fontWeight: 200, fontSize: "clamp(42px,5vw,74px)", color: "var(--dark)", lineHeight: 1.05 }}
+          style={{ fontFamily: "var(--font-newsreader),serif", fontWeight: 200, fontSize: "inherit", color: "var(--dark)", lineHeight: 1.1 }}
           initial={{ y: "105%" }} animate={vis ? { y: "0%" } : {}}
           transition={{ duration: 0.54, ease: [0.16, 1, 0.3, 1] }}
         >{name}</motion.div>
@@ -572,7 +568,7 @@ function AboutBlock() {
       <motion.p
         style={{
           fontFamily: "var(--font-geist),sans-serif", fontSize: "clamp(15px,1.2vw,18px)",
-          color: "var(--dark)", lineHeight: 1.5, margin: "0 0 26px",
+          color: "var(--dark)", lineHeight: 1.35, marginBlock: "0 24px",
         }}
         initial={{ opacity: 0 }} animate={vis ? { opacity: 1 } : {}}
         transition={{ duration: 0.5, delay: 0.12 }}
@@ -581,8 +577,8 @@ function AboutBlock() {
       <motion.p
         style={{
           fontFamily: "var(--font-newsreader),serif", fontWeight: 200,
-          fontSize: "inherit", lineHeight: 1.55, textWrap: "pretty", color: "var(--dim)",
-          margin: "0 0 32px",
+          fontSize: "inherit", lineHeight: lang === "zh" ? 1.65 : 1.45, textWrap: "pretty", color: "var(--dim)",
+          marginBlock: "0 20px",
         }}
         initial={{ opacity: 0, y: 12 }} animate={vis ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.65, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}

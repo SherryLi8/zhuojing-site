@@ -1,4 +1,5 @@
 "use client";
+import { localizedSeries } from "../lib/photo-series";
 import { imageProps } from "../lib/images";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -81,30 +82,10 @@ const photoGrids: Record<string, { id: string; aspect: string; src: string }[]> 
   ],
 };
 
-// ─── Series data ──────────────────────────────────────────────────────────────
-const seriesData = {
-  en: [
-    { id: "new-york",    title: "In Between",   location: "New York",     year: "2022", count: 7,  note: "Between arriving and leaving. A city held at arm's length." },
-    { id: "guiyang",     title: "Home Ground",  location: "Guiyang",      year: "2022", count: 10, note: "The familiar made strange. A hometown seen through borrowed distance." },
-    { id: "los-angeles", title: "Silver",       location: "Los Angeles",  year: "2023", count: 8,  note: "Light that arrives sideways. Film grain as atmosphere." },
-    { id: "usc",         title: "On Campus",    location: "USC",          year: "2024", count: 10, note: "Days measured in familiar paths. The campus as a world entire." },
-    { id: "yosemite",    title: "High Country", location: "Yosemite",     year: "2023", count: 10, note: "Above the treeline, the world simplifies. Rock, sky, what persists." },
-    { id: "florida",     title: "Shore",        location: "Florida",      year: "2022", count: 10, note: "Heat, water, stillness. The south at its most unhurried." },
-  ],
-  zh: [
-    { id: "new-york",    title: "过渡",   location: "纽约",      year: "2022", count: 7,  note: "到达与离开之间。一座被保持在臂距之外的城市。" },
-    { id: "guiyang",     title: "故土",   location: "贵阳",      year: "2022", count: 10, note: "熟悉的陌生感。用借来的距离重新看一座家乡。" },
-    { id: "los-angeles", title: "银盐",   location: "洛杉矶",   year: "2023", count: 8,  note: "侧面抵达的光。胶片颗粒作为氛围。" },
-    { id: "usc",         title: "校园",   location: "南加大",   year: "2024", count: 10, note: "以熟悉的路途丈量的日子。校园作为一个完整的世界。" },
-    { id: "yosemite",    title: "山中",   location: "优胜美地", year: "2023", count: 10, note: "林木线以上，世界趋于简单。岩石、天空，以及留下来的一切。" },
-    { id: "florida",     title: "岸边",   location: "佛罗里达", year: "2022", count: 10, note: "热、水、静。最不慌不忙的南方。" },
-  ],
-};
-
 export default function Photos() {
   const { lang } = useLang();
   const isMobile = useIsMobile();
-  const series = seriesData[lang];
+  const series = localizedSeries(lang);
   const [activeId, setActiveId] = useState("new-york");
   const activeSeries = series.find(s => s.id === activeId) ?? series[0];
   const photos = photoGrids[activeId as keyof typeof photoGrids] ?? [];
@@ -163,7 +144,7 @@ export default function Photos() {
                       color: isActive ? "var(--dark)" : "var(--faint)",
                       transition: "color 0.2s",
                     }}>
-                      {s.title.toUpperCase()}
+                      {s.location.toUpperCase()}
                       <motion.div
                         initial={false}
                         animate={{ scaleX: isActive ? 1 : 0 }}
@@ -192,12 +173,13 @@ export default function Photos() {
                 transition={{ duration: 0.3 }}
                 style={{ marginBottom: 28 }}
               >
+                <h2 style={{ font: "200 26px/1.2 var(--font-newsreader),serif", marginBottom: 8 }}>{activeSeries.title}</h2>
                 <p style={{
                   fontFamily: "var(--font-newsreader),serif", fontWeight: 200,
                   fontSize: 16, color: "var(--dim)", lineHeight: 1.7,
                 }}>{activeSeries.note}</p>
                 <div style={{ fontFamily: "var(--font-geist),sans-serif", fontSize: 11, letterSpacing: "0.2em", color: "var(--faint)", marginTop: 8 }}>
-                  {activeSeries.count} {ui.images}
+                  {activeSeries.year} · {activeSeries.count} {ui.images}
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -265,7 +247,7 @@ export default function Photos() {
               transition={{ duration: 0.35, ease: [0.25, 0, 0, 1] }}
             >
               <div style={{ fontFamily: "var(--font-geist),sans-serif", fontSize: 11, letterSpacing: "0.22em", color: "var(--faint)", marginBottom: 20 }}>
-                {activeSeries.location.toUpperCase()}
+                {activeSeries.location.toUpperCase()} · {activeSeries.year}
               </div>
               <div style={{
                 fontFamily: "var(--font-newsreader),serif", fontStyle: "italic", fontWeight: 200,
